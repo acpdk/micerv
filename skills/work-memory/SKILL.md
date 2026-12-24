@@ -31,7 +31,8 @@ each scene, tied to its exact words: change the scene and its note no longer cou
    `micerv memory note < note.json` until the step is `done`.
 3. Read what `micerv check memory` lists. Each contradiction has both sides with their quotes:
    - The text is wrong → `revision`, then the archivist reads the changed scene again.
-   - The story tells the change, and the note did not say so → a new archivist reads that scene again.
+   - The story tells the change, and the note did not say so → a new archivist reads that scene again:
+     `micerv memory next --scene <id>`.
    - The outline planned a question the text does not hold → the text or the outline changes.
 4. Before the next scene the writer runs `micerv memory brief <scene id>`, and
    `micerv memory about "<name>"` for anything else it wants to mention.
@@ -42,9 +43,9 @@ each scene, tied to its exact words: change the scene and its note no longer cou
 |---|---|
 | The same thing with two values | Same subject, attribute and time, with no word of the change |
 | Ages and births | There must be a birthday that fits all of them |
-| Days of the week | Against the calendar |
+| Days of the week | Against the calendar, from 1927 on |
 | Someone in two places | Same day, hours that overlap, another place |
-| Someone who has died | Not present on a later day |
+| Someone before birth or after death | Not there alive on that day |
 | Secrets | Nobody acts on one before learning it, in the time of the story |
 | Planned questions | Each one is quoted where it opens and closes |
 

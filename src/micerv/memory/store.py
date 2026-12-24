@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from micerv.design import mapping, objects
 from micerv.envelope import BadInput
 from micerv.memory import consistency
-from micerv.memory.notes import note_problems, tidy
+from micerv.memory.notes import evidence_problems, note_problems, tidy
 from micerv.quotes import normalise
 from micerv.work import STATE_DIR, read_object, text_hash, write_object
 
@@ -24,8 +24,10 @@ characters or more). Names, values and summaries go in the language of the work.
 
 - "scene": the id given here.
 - "summary": what happens and what changes, in one or two sentences.
-- "where": the place where most of it happens.
-- "present": the people and animals who are physically there.
+- "where": the building, vehicle or open place where most of it happens, not the room, written
+  the same way every time.
+- "present": the people and animals who are there and alive. Not who is remembered, seen in a
+  photograph or on the telephone, nor a body.
 - "when": {"day", "from", "to", "weekday", "quote"}, or null when the text does not let you know
   the day. "day" is a date ("1987", "1987-03", "1987-03-14") or, in a story without dates, the
   number of the day counted from the first scene ("1", "2"). Work it out from what the text says
@@ -33,14 +35,18 @@ characters or more). Names, values and summaries go in the language of the work.
   unless the text says them.
 - "facts": [{"subject", "attribute", "value", "quote"}]. Everything a later scene could
   contradict: ages, dates, kinship, names, jobs, bodies (which hand, which leg), objects and who
-  has them, amounts, distances, places, weather, habits, what someone has never done. "subject"
-  is a known one, spelt as given. Use the "attribute" that the subject already has for that
-  matter, and the same "value" when it has not changed. Three attributes are calculated with, so
-  write them like this: "age" (a whole number), "born" and "died" (a date). Add "on" (a date)
-  when the fact is about another time than the scene ("in 1960 she was 12"). Add "change" (how
-  the story tells it) only when a value is different from the one known because something in the
-  story changed it. If the text just contradicts itself, write both values and no "change":
-  finding that is your job. What a character lies about or gets wrong is not a fact.
+  has them, amounts, distances, where a place is, habits, what someone has never done. Not what
+  passes by itself: the weather, a mood, where someone is standing. "subject" is a known one,
+  spelt as given. Use the "attribute" that the subject already has for that matter, and the same
+  "value" when it has not changed. An attribute holds one value: with two brothers, write
+  "brother Luis" and "brother Pedro". Three attributes are calculated with, so write them like
+  this: "age" (a whole number, only when the text gives it exactly, not "about forty"), "born"
+  and "died" (a date). Add "on" (a date) when the fact is about another time than the scene ("in
+  1960 she was 12"). Add "change" (how the story tells it) only when a value is different from
+  the one known because time or something in the story changed it, also when this scene happens
+  earlier and it was different then. If the text just contradicts itself, write both values and
+  no "change": finding that is your job. What a character lies about or gets wrong is not a
+  fact.
 - "new_subjects": people, places and things of this scene that are not known yet and matter
   later.
 - "learns": [{"who", "what", "quote"}], for each person who finds out here one of the secrets
@@ -62,13 +68,24 @@ class Memory:
 def load(root: Path, scenes: dict[str, str]) -> Memory:
     notes, unread = [], []
     for scene_id, text in scenes.items():
-        path = root / MEMORY / f"{scene_id}.json"
-        note = read_object(path) if path.is_file() else {}
-        if note.get("text_hash") == text_hash({scene_id: text}):
-            notes.append(note["note"])
+        note = _read_note(root / MEMORY / f"{scene_id}.json", scene_id, text)
+        if note:
+            notes.append(note)
         else:
             unread.append(scene_id)
     return Memory(notes, unread)
+
+
+def _read_note(path: Path, scene_id: str, text: str) -> dict | None:
+    """None when it is missing, old or damaged: the archivist then writes it again."""
+    try:
+        record = read_object(path)
+    except BadInput:
+        return None
+    if record.get("text_hash") != text_hash({scene_id: text}):
+        return None
+    note = tidy(mapping(record.get("note")))
+    return None if note["scene"] != scene_id or evidence_problems(note, text) else note
 
 
 def problems(work: Work) -> list[str]:
@@ -95,20 +112,23 @@ def _known_now(notes: list[dict]) -> list[dict]:
             for fact in last.values()]
 
 
-def next_step(work: Work) -> dict:
-    """The first scene whose memory is missing or old, with what the others say."""
+def next_step(work: Work, again: str | None = None) -> dict:
+    """The scene to read, `again` or the first whose note is missing or old, with what is known."""
     memory, outline = load(work.root, work.scenes), work.outline
-    if not memory.unread:
+    if again and again not in work.scenes:
+        raise BadInput(f"There is no scene {again!r} in the text.")
+    if not again and not memory.unread:
         return {"step": "done"}
-    scene_id = memory.unread[0]
+    scene_id = again or memory.unread[0]
+    others = [n for n in memory.notes if n["scene"] != scene_id]
     row = _row(outline, scene_id)
     opens, closes = consistency.planned_questions(row)
     asked = {str(q.get("id")): q.get("question") for r in objects(outline.get("scenes"))
              for q in objects(r.get("opens"))}
     return {"step": "scene", "task": TASK, "scene": scene_id,
-            "known_subjects": _subjects(memory.notes, work.soul),
-            "known_facts": _known_now(memory.notes),
-            "days": {n["scene"]: n["when"]["day"] for n in memory.notes if n["when"]},
+            "known_subjects": _subjects(others, work.soul),
+            "known_facts": _known_now(others),
+            "days": {n["scene"]: n["when"]["day"] for n in others if n["when"]},
             "secrets": [{"id": s.get("id"), "truth": s.get("truth")}
                         for s in objects(outline.get("secrets"))],
             "planned_opens": {i: asked.get(i) for i in sorted(opens)},
@@ -159,11 +179,14 @@ def briefing(work: Work, scene_id: str) -> dict:
     questions = {str(q.get("id")): q.get("question") for r in objects(outline.get("scenes"))
                  if str(r.get("id")) in before for q in objects(r.get("opens"))}
     closed = {item["id"] for note in notes for item in note["closes"]}
+    subjects = _subjects(notes, work.soul)
     return {"scene": row,
             "story_so_far": [{k: n[k] for k in ("scene", "when", "where", "present", "summary")}
                              for n in notes],
             "facts": [f for f in _known_now(notes) if normalise(f["subject"]) in who],
-            "other_subjects": [s for s in _subjects(notes, work.soul) if normalise(s) not in who],
+            "nothing_known_about": [name for name in row.get("who") or ()
+                                    if normalise(name) not in set(map(normalise, subjects))],
+            "other_subjects": [s for s in subjects if normalise(s) not in who],
             "open_questions": {i: q for i, q in questions.items() if i not in closed},
             "secrets": _secrets(notes, outline)}
 

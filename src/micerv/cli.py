@@ -177,7 +177,7 @@ def _designed_work() -> stages.Work:
 
 def run_memory_next(args: argparse.Namespace) -> Envelope:
     work = _designed_work()
-    step = store.next_step(work)
+    step = store.next_step(work, args.scene)
     then = "flow next" if step["step"] == "done" else "memory note"
     return Envelope(True, f"Step: {step['step']}.", step, next=f"micerv {then}")
 
@@ -263,7 +263,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     memory = commands.add_parser("memory", help="what the text has made true").add_subparsers(
         required=True)
-    add(memory, "next", run_memory_next, "the scene the archivist reads now")
+    add(memory, "next", run_memory_next, "the scene the archivist reads now").add_argument(
+        "--scene", help="read this one again, although its note is up to date")
     add(memory, "note", run_memory_note, "save the archivist's note (JSON on stdin)")
     add(memory, "about", run_memory_about, "all the text says of a person or thing", "subject")
     add(memory, "brief", run_memory_brief, "what the writer of a scene must respect", "scene")

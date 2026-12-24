@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from micerv.design import is_filled, is_whole, list_problems, mapping
 from micerv.memory import moments
-from micerv.quotes import MIN_QUOTE_CHARS, find, normalise
+from micerv.quotes import MIN_QUOTE_CHARS, find_normalised, normalise
 
 MAX_ITEMS = 200  # in one list of a note
 MAX_SUMMARY_CHARS = 500
@@ -39,18 +39,24 @@ def note_problems(note: dict, scene: str, text: str, known: dict[str, set[str]])
     """`known` holds the names the note may use: 'subjects', 'secrets', 'opens' and 'closes'."""
     if note["scene"] != scene:
         return [f"this note is for '{note['scene']}'; the scene to note is '{scene}'"]
-    problems = _shape_problems(note)
+    if problems := _shape_problems(note):
+        return problems
+    return (evidence_problems(note, text) + _name_problems(note, known)
+            + _planned_problems(note, known))
+
+
+def evidence_problems(note: dict, text: str) -> list[str]:
+    """What must hold on its own, also in a note that is read back from a file."""
+    problems, text = _shape_problems(note), normalise(text)
     if problems:
         return problems
     for name, fields in QUOTED_LISTS.items():
         for index, item in enumerate(note[name], 1):
             where = f"{name} {index}"
             problems += [f"{where}: '{f}' is empty" for f in fields if not is_filled(item.get(f))]
-            if not find(item.get("quote"), text):
+            if not find_normalised(item.get("quote"), text):
                 problems.append(f"{where}: the quote is not in the scene word for word (at least "
                                 f"{MIN_QUOTE_CHARS} characters)")
-    problems += _name_problems(note, known)
-    problems += _planned_problems(note, known)
     problems += _time_problems(note["when"], text)
     return problems + [p for index, fact in enumerate(note["facts"], 1)
                        for p in _fact_problems(f"facts {index}", fact)]
@@ -114,7 +120,7 @@ def _time_problems(when: object, text: str) -> list[str]:
             problems.append(f"when: '{name}' is an hour like 09:30")
     if "weekday" in when and when["weekday"] not in moments.WEEKDAYS:
         problems.append(f"when: 'weekday' is one of {', '.join(moments.WEEKDAYS)}")
-    if not find(when.get("quote"), text):
+    if not find_normalised(when.get("quote"), text):
         problems.append("when: the quote is not in the scene word for word")
     return problems
 

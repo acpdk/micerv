@@ -158,19 +158,27 @@ def _memory_problems(ids: list[str], outline: dict, scenes: list[dict]) -> list[
     """Who is in each scene, and what some of them do not know: the memory of the work uses both."""
     problems = [f"outline {scene_id}: 'who' is the list of people and things that matter in it"
                 for scene_id, scene in zip(ids, scenes, strict=True)
-                if not _is_list_of_names(scene.get("who")) or not scene["who"]]
+                if not is_list_of_names(scene.get("who")) or not scene["who"]]
     if "secrets" not in outline:
         return problems
     problems += list_problems(outline, ("secrets",), "outline: ")
     for index, secret in enumerate(objects(outline["secrets"]), 1):
         problems += missing_fields(secret, ("id", "truth"), f"outline secret {index}")
-        if not _is_list_of_names(secret.get("known_by")):
+        if not is_list_of_names(secret.get("known_by")):
             problems.append(f"outline secret {index}: 'known_by' is the list of who knows it when "
                             "the story starts")
     return problems
 
 
-def _is_list_of_names(value: object) -> bool:
+def check_secret_holders(outline: dict, soul: dict) -> list[str]:
+    """Another spelling of a name would make the memory say that they do not know it."""
+    names = {normalise(str(c.get("name"))) for c in objects(soul.get("characters"))}
+    return [f"outline secret '{s['id']}': '{name}' is not the name of a character in the soul"
+            for s in objects(outline.get("secrets")) for name in s["known_by"]
+            if normalise(name) not in names]
+
+
+def is_list_of_names(value: object) -> bool:
     return isinstance(value, list) and all(map(is_filled, value))
 
 

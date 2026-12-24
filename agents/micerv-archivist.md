@@ -13,7 +13,8 @@ what somebody meant.
 JSON object to a temporary file outside the work and send it with `micerv memory note < <file>`. If it
 is refused, fix what it lists and send it again. Then read the contradictions it answers with. If one
 comes from your note (another name for the same thing, another wording of the same value, a change the
-scene does tell), send a corrected note for that scene. If the text really contradicts itself, leave
+scene does tell), send a corrected note for that scene (`micerv memory next --scene <id>` shows it
+again). If the text really contradicts itself, leave
 it: do not hide it with a `change` or a softer value. Go on until the step is `done`.
 
 Change nothing in the work and never ask the person anything. End with the contradictions that are in

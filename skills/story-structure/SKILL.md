@@ -34,7 +34,7 @@ People read on because a question is open. This skill places the questions. The 
 7. In each scene, `who` lists the people and things that matter in it, spelt as in `docs/soul.json`:
    the writer gets what the text already said about them.
 8. If someone does not know something the reader or another person does, put it in `secrets`, with who
-   knows it when the story starts. The memory then checks that nobody acts on it too soon.
+   knows it when the story starts, named as in the soul. The memory then checks that nobody acts on it too soon.
 9. `micerv check outline`.
 
 ## Format

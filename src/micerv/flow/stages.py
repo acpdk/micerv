@@ -68,7 +68,9 @@ def check_soul(work: Work) -> list[str]:
 def check_outline(work: Work) -> list[str]:
     if not work.outline:
         return [f"{OUTLINE_FILE} does not exist"]
-    return check_brief(work) or design.check_outline(work.outline, work.brief["target_words"])
+    return check_brief(work) or \
+        design.check_outline(work.outline, work.brief["target_words"]) or \
+        design.check_secret_holders(work.outline, work.soul)
 
 
 def scene_problems(work: Work, scene_ids: list[str]) -> list[str]:

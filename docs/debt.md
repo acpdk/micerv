@@ -10,7 +10,7 @@ Shortcuts, missing tests and incomplete guarantees, each with the version that r
 | D4 | The guard reads shell commands as text, and whoever runs the command can send invented notes with true quotes | A model that wants to cheat can. Seeing which agent sent a note needs the host's help | medium | 0.3 |
 | D5 | Any language is accepted, and only es, en, pt, fr, it and de have a list of clichés, copied phrases and words by place | In the rest the program checks only the phrases that the work itself vetoes | medium | one language at a time, see the roadmap |
 | D6 | Conflicts between facts need the same subject and attribute words | A reader that renames a fact hides its conflict; then only its own attention finds it | medium | 0.2 |
-| D7 | Only Claude Code has the hooks and the three agents | In other agents the order is advice | medium | 0.3 |
+| D7 | Only Claude Code has the hooks and the four agents | In other agents the order is advice | medium | 0.3 |
 | D8 | `read run` and `duel run` have been tested with scripts, never with a model | A model's command may need other limits or a cleaner prompt | medium | 0.2 |
 | D9 | Three calibration stories, written by a model | See [calibration](calibration.md) | high | 0.2 |
 | D10 | No merge queue on `main` | GitHub gives it to repositories of an organization; the branch must be up to date instead | low | when the repository moves |
