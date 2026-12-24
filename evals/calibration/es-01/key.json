@@ -1,0 +1,44 @@
+{
+  "about": "Six errors planted in clean/ to make planted/. Never show this file to a reader. 'consequences' quotes what else in the same scene the error makes impossible.",
+  "planted": [
+    {
+      "id": "hand",
+      "kind": "contradiction",
+      "scene": "04-el-inspector",
+      "quote": "con la mano izquierda, porque la derecha seguía vendada"
+    },
+    {
+      "id": "case",
+      "kind": "contradiction",
+      "scene": "04-el-inspector",
+      "quote": "Ella pidió que pesaran las suyas, las diez, con la de cinco en su hueco de siempre.",
+      "consequences": [
+        "La aguja marcó cuarenta."
+      ]
+    },
+    {
+      "id": "lock",
+      "kind": "contradiction",
+      "scene": "05-el-autobus",
+      "quote": "Forzaste la cerradura que yo misma había cerrado esa tarde."
+    },
+    {
+      "id": "bus",
+      "kind": "contradiction",
+      "scene": "05-el-autobus",
+      "quote": "El autobús llegó a las cuatro y diez, vacío"
+    },
+    {
+      "id": "years",
+      "kind": "contradiction",
+      "scene": "06-la-de-cinco",
+      "quote": "Catorce años viniendo desde que murió tu padre ya está bien."
+    },
+    {
+      "id": "envelope",
+      "kind": "dropped-question",
+      "scene": "02-el-cajon",
+      "quote": "Debajo del fieltro asomaba un sobre cerrado con el nombre de Amparo, que ella se guardó en el bolsillo para abrirlo a solas."
+    }
+  ]
+}

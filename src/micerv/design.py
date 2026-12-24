@@ -1,0 +1,149 @@
+"""Check what must exist before prose: the brief, the soul and the outline."""
+
+from __future__ import annotations
+
+from micerv.prose import cliche_ids
+from micerv.quotes import normalise
+from micerv.work import SCENE_ID
+
+KIND_WORDS = {"short-story": (1_000, 15_000)}
+MODES = ("one-shot", "guided")
+LANGUAGES = ("es", "en")  # the languages of data/cliches.json
+SOUL_DECISIONS = ("premise", "narrator", "ending", "title")
+OBVIOUS_OPTIONS = 5
+VOICE_RULES = 3
+CHARACTER_FIELDS = ("name", "want", "habit", "avoids", "voice")
+TOTAL_WORDS_TOLERANCE = 0.2
+
+
+def is_filled(value: object) -> bool:
+    """Text the author wrote: not empty and not a `<what to write here>` template mark."""
+    return isinstance(value, str) and bool(value.strip()) and not value.strip().startswith("<")
+
+
+def is_whole(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def objects(value: object) -> list[dict]:
+    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+
+
+def list_problems(item: dict, names: tuple[str, ...], where: str = "") -> list[str]:
+    """`objects` drops what is not an object; this says so instead of losing it in silence."""
+    return [f"{where}'{name}' must be a list of objects (empty when there are none)"
+            for name in names
+            if not isinstance(item.get(name), list) or len(objects(item[name])) != len(item[name])]
+
+
+def mapping(value: object) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def missing_fields(item: dict, fields: tuple[str, ...], where: str) -> list[str]:
+    return [f"{where}: '{name}' is empty" for name in fields if not is_filled(item.get(name))]
+
+
+def check_brief(work: dict) -> list[str]:
+    problems = missing_fields(work, ("title", "audience"), "work.json")
+    problems += missing_fields(mapping(work.get("soul")), ("seed", "emotion", "odd_rule"),
+                               "work.json soul")
+    for name, allowed in (("kind", tuple(KIND_WORDS)), ("mode", MODES), ("language", LANGUAGES)):
+        if work.get(name) not in allowed:
+            problems.append(f"work.json: '{name}' must be one of {', '.join(allowed)}")
+    low, high = KIND_WORDS.get(str(work.get("kind")), KIND_WORDS["short-story"])
+    words = work.get("target_words")
+    if not is_whole(words) or not low <= words <= high:
+        problems.append(f"work.json: 'target_words' must be a whole number, {low} to {high}")
+    return problems
+
+
+def check_soul(soul: dict) -> list[str]:
+    problems = list_problems(soul, ("decisions", "characters"), "soul: ")
+    if problems:
+        return problems
+    problems = _decision_problems(objects(soul.get("decisions")))
+    voice = mapping(soul.get("voice"))
+    problems += missing_fields(voice, ("narrator", "tense"), "soul voice")
+    rules = voice.get("rules")
+    if not isinstance(rules, list) or sum(map(is_filled, rules)) < VOICE_RULES:
+        problems.append(f"soul voice: 'rules' needs at least {VOICE_RULES} rules")
+    characters = objects(soul.get("characters"))
+    if not characters:
+        problems.append("soul: 'characters' is empty")
+    for index, character in enumerate(characters, 1):
+        problems += missing_fields(character, CHARACTER_FIELDS, f"soul character {index}")
+    known, allowed = cliche_ids(), soul.get("allowed_cliches", {})
+    if not isinstance(allowed, dict):
+        problems.append("soul: 'allowed_cliches' is an object, {id: reason}")
+    for cliche, reason in mapping(allowed).items():
+        if cliche not in known or not is_filled(reason):
+            problems.append(f"soul allowed_cliches: '{cliche}' needs a known id and a reason")
+    return problems
+
+
+def _decision_problems(decisions: list[dict]) -> list[str]:
+    by_id = {str(d.get("id")): d for d in decisions}
+    problems = [f"soul: decision '{name}' is missing" for name in SOUL_DECISIONS
+                if name not in by_id]
+    for name, decision in by_id.items():
+        where = f"soul decision '{name}'"
+        problems += missing_fields(decision, ("chosen", "reason"), where)
+        listed = decision.get("obvious")
+        obvious = {normalise(o) for o in listed if is_filled(o)} if isinstance(listed, list) \
+            else set()
+        if len(obvious) < OBVIOUS_OPTIONS:
+            problems.append(f"{where}: write the {OBVIOUS_OPTIONS} most obvious options first")
+        if normalise(str(decision.get("chosen", ""))) in obvious:
+            problems.append(f"{where}: the choice is on its own obvious list")
+    return problems
+
+
+def check_outline(outline: dict, target_words: int) -> list[str]:
+    problems = list_problems(outline, ("scenes",), "outline: ")
+    scenes = objects(outline.get("scenes"))
+    for scene in scenes:
+        problems += list_problems(scene, ("opens",), f"outline {scene.get('id')}: ")
+    if problems:
+        return problems
+    if len(scenes) < 2:
+        return ["outline: 'scenes' needs at least 2 scenes"]
+    ids = [str(s.get("id")) for s in scenes]
+    if any(not SCENE_ID.fullmatch(i) for i in ids):
+        problems.append("outline: scene ids look like 01-the-key")
+    elif [int(i.split("-")[0]) for i in ids] != list(range(1, len(ids) + 1)):
+        problems.append("outline: number the scenes 01, 02, 03... in reading order")
+    for scene_id, scene in zip(ids, scenes, strict=True):
+        problems += missing_fields(scene, ("goal", "turn"), f"outline {scene_id}")
+    problems += _length_problems(scenes, target_words)
+    return problems + _question_problems(ids, scenes, mapping(outline.get("left_open")))
+
+
+def _length_problems(scenes: list[dict], target_words: int) -> list[str]:
+    lengths = [s.get("words") for s in scenes]
+    if any(not is_whole(n) or not 1 <= n <= target_words for n in lengths):
+        return [f"outline: every scene needs 'words', a whole number, 1 to {target_words}"]
+    total = sum(lengths)
+    if abs(total - target_words) > TOTAL_WORDS_TOLERANCE * target_words:
+        return [f"outline: the scenes add up to {total} words; the target is {target_words}"]
+    return []
+
+
+def _question_problems(ids: list[str], scenes: list[dict], left_open: dict) -> list[str]:
+    """Each question a scene opens is closed later, or left open with a reason."""
+    problems, pending = [], {}
+    for scene_id, scene in zip(ids, scenes, strict=True):
+        closes = scene.get("closes", [])
+        if not isinstance(closes, list):
+            problems.append(f"outline {scene_id}: 'closes' is a list of question ids")
+        for question in closes if isinstance(closes, list) else []:
+            if pending.pop(str(question), None) is None:
+                problems.append(f"outline {scene_id}: closes '{question}', which is not open")
+        for question in objects(scene.get("opens")):
+            problems += missing_fields(question, ("id", "question"), f"outline {scene_id} opens")
+            pending[str(question.get("id"))] = scene_id
+    if not objects(scenes[0].get("opens")):
+        problems.append("outline: the first scene opens no question")
+    problems += [f"outline: '{q}' opens in {where} and never closes; close it or give the reason "
+                 "in left_open" for q, where in pending.items() if not is_filled(left_open.get(q))]
+    return problems

@@ -1,0 +1,265 @@
+"""The `micerv` command. Every subcommand but `flow hook` prints one JSON envelope."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Callable
+from pathlib import Path
+
+from micerv import export, guardian, prose
+from micerv.envelope import (
+    EXIT_BAD_INPUT,
+    EXIT_OK,
+    EXIT_PROBLEMS,
+    WRONG_SHAPE,
+    BadInput,
+    Envelope,
+    checked,
+)
+from micerv.flow import hooks, stages
+from micerv.reader import calibrate, command, duel, report, session
+from micerv.work import (
+    MAX_FILE_BYTES,
+    TEXT_DIR,
+    WORK_FILE,
+    decode,
+    find_root,
+    parse_object,
+    read_object,
+    read_scenes,
+    write_object,
+)
+
+BLANK_WORK = {
+    "format": 1, "kind": "short-story", "language": "es", "mode": "one-shot",
+    "title": "<working title>", "author": "", "audience": "<who reads it>", "target_words": 3000,
+    "soul": {"seed": "<something true of the person, in their words>",
+             "emotion": "<what the reader feels at the end>",
+             "odd_rule": "<the one thing that works differently here>"},
+}
+COMMAND_HELP = ("reads the prompt on stdin and prints the answer; it runs in an empty folder, so "
+                "give absolute paths")
+
+
+def work_root() -> Path:
+    root = find_root(Path.cwd())
+    if root is None:
+        raise BadInput(f"No {WORK_FILE} here or above. Start with `micerv init`.")
+    return root
+
+
+def state_root() -> Path:
+    """Readings and duels also work on texts that are not a MiCerv work."""
+    return find_root(Path.cwd()) or Path.cwd()
+
+
+def stdin_object() -> dict:
+    return parse_object(decode(sys.stdin.buffer.read(MAX_FILE_BYTES + 1), "stdin"), "stdin")
+
+
+def run_init(args: argparse.Namespace) -> Envelope:
+    path = Path.cwd() / WORK_FILE
+    if path.exists():
+        raise BadInput(f"{WORK_FILE} already exists.")
+    write_object(path, BLANK_WORK)
+    return Envelope(True, f"Wrote {WORK_FILE}. Fill it with the person's answers.",
+                    next="micerv flow next")
+
+
+def run_check(args: argparse.Namespace) -> Envelope:
+    work = stages.load(work_root())
+    if args.what == "prose":
+        if not work.scenes:
+            raise BadInput(f"There are no scenes in {TEXT_DIR}/.")
+        allowed = work.soul.get("allowed_cliches")
+        return checked("Prose", prose.cliche_problems(
+            work.scenes, set(allowed) if isinstance(allowed, dict) else set()),
+            warnings=prose.habit_warnings("\n\n".join(work.scenes.values())))
+    check = {"brief": stages.check_brief, "soul": stages.check_soul,
+             "outline": stages.check_outline}[args.what]
+    return checked(args.what.capitalize(), check(work))
+
+
+def run_read_start(args: argparse.Namespace) -> Envelope:
+    root = state_root()
+    data = session.start(root, Path(args.text) if args.text else root / TEXT_DIR, args.reader,
+                         args.trial)
+    return Envelope(True, f"Reading {data['id']} is open: {len(data['scenes'])} scene(s).", data,
+                    next=f"micerv read next {data['id']}")
+
+
+def run_read_next(args: argparse.Namespace) -> Envelope:
+    step = session.next_step(state_root(), args.id)
+    then = "report" if step["step"] == "done" else "note"
+    return Envelope(True, f"Step: {step['step']}.", step, next=f"micerv read {then} {args.id}")
+
+
+def run_read_note(args: argparse.Namespace) -> Envelope:
+    step = session.add_note(state_root(), args.id, stdin_object())
+    return Envelope(True, f"Saved. Next step: {step}.", {"step": step},
+                    next=f"micerv read {'report' if step == 'done' else 'next'} {args.id}")
+
+
+def run_read_run(args: argparse.Namespace) -> Envelope:
+    root = state_root()
+    while (step := session.next_step(root, args.id))["step"] != "done":
+        command.answer_step(args.command, step, lambda note: session.add_note(root, args.id, note))
+        print(f"{args.id}: {step.get('scene', step['step'])} read", file=sys.stderr)
+    return run_read_report(args)
+
+
+def run_read_report(args: argparse.Namespace) -> Envelope:
+    root = state_root()
+    reading = session.load(root, args.id)
+    return checked(f"Reading {args.id}", report.problems(reading), report.summary(root, reading))
+
+
+def run_duel_start(args: argparse.Namespace) -> Envelope:
+    duel_id = duel.start(state_root(), Path(args.a), Path(args.b))
+    return Envelope(True, f"Duel {duel_id} is open. Use a new reader for each vote.",
+                    {"id": duel_id}, next=f"micerv duel next {duel_id}")
+
+
+def run_duel_next(args: argparse.Namespace) -> Envelope:
+    step = duel.next_step(state_root(), args.id)
+    then = "result" if step["step"] == "done" else "vote"
+    return Envelope(True, f"Step: {step['step']}.", step, next=f"micerv duel {then} {args.id}")
+
+
+def run_duel_vote(args: argparse.Namespace) -> Envelope:
+    step = duel.vote(state_root(), args.id, stdin_object())
+    return Envelope(True, f"Saved. Next step: {step}.", {"step": step},
+                    next=f"micerv duel {'result' if step == 'done' else 'next'} {args.id}")
+
+
+def run_duel_run(args: argparse.Namespace) -> Envelope:
+    root = state_root()
+    while (step := duel.next_step(root, args.id))["step"] != "done":
+        command.answer_step(args.command, step, lambda answer: duel.vote(root, args.id, answer))
+    return run_duel_result(args)
+
+
+def run_duel_result(args: argparse.Namespace) -> Envelope:
+    data, warnings = duel.result(state_root(), args.id)
+    winner = data["winner"]
+    return Envelope(True, f"Winner: {winner}." if winner else
+                    "No clear winner: the choice changed with the order. Keep the old version.",
+                    data, warnings)
+
+
+def run_judge(args: argparse.Namespace) -> Envelope:
+    root = work_root()
+    verdict_id = guardian.record(root, read_scenes(root / TEXT_DIR), stdin_object())
+    return Envelope(True, f"Verdict {verdict_id} saved.", {"id": verdict_id},
+                    next="micerv flow next")
+
+
+def run_calibrate(args: argparse.Namespace) -> Envelope:
+    root = state_root()
+    reading = session.load(root, args.id)
+    result = calibrate.score(reading, read_object(Path(args.key)),
+                             session.unchanged_scenes(root, reading))
+    return Envelope(True, f"Found {len(result['found'])} of {result['planted']} planted errors, "
+                    f"{len(result['false_alarms'])} false alarm(s).", result)
+
+
+def run_export(args: argparse.Namespace) -> Envelope:
+    root = work_root()
+    work = stages.load(root)
+    finished = stages.is_past(work, "guardian")
+    if not args.draft and not finished:
+        stage, problems = stages.evaluate(work)
+        return checked(f"Export refused, stage {stage.id} fails (--draft exports anyway)", problems)
+    if stages.check_brief(work) or not work.scenes:
+        raise BadInput("Export needs a valid work.json and at least one scene.")
+    return Envelope(True, "Exported.", {"files": export.build(root, work.brief, work.scenes)},
+                    ["This is a draft: not every check passes."] if not finished else [])
+
+
+def run_flow_next(args: argparse.Namespace) -> Envelope:
+    stage, problems = stages.evaluate(stages.load(work_root()))
+    if stage is None:
+        return Envelope(True, "Every stage passes: the work is finished.")
+    return Envelope(False, f"Stage {stage.id}: {stage.title}.",
+                    {"stage": stage.id, "skill": stage.skill, "do": stage.do,
+                     "problems": problems})
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="micerv", description="Write literature with AI: "
+                                     "enforced steps and a reader bot that quotes its findings.")
+    commands = parser.add_subparsers(required=True)
+
+    def add(group, name: str, run: Callable[[argparse.Namespace], Envelope], text: str,
+            *arguments: str) -> argparse.ArgumentParser:
+        sub = group.add_parser(name, help=text, description=text)
+        for argument in arguments:
+            sub.add_argument(argument)
+        sub.set_defaults(run=run)
+        return sub
+
+    add(commands, "init", run_init, "write a blank work.json here")
+    add(commands, "check", run_check, "check one part of the work").add_argument(
+        "what", choices=("brief", "soul", "outline", "prose"))
+    add(commands, "judge", run_judge, "save the guardian's verdict (JSON on stdin)")
+    add(commands, "calibrate", run_calibrate,
+        "score a reading against errors planted on purpose", "id", "key")
+    add(commands, "export", run_export, "build the text as Markdown and EPUB").add_argument(
+        "--draft", action="store_true", help="export although a check fails")
+
+    read = commands.add_parser("read", help="the reader bot").add_subparsers(required=True)
+    start = add(read, "start", run_read_start, "open a reading of the text as it is now")
+    start.add_argument("--reader", default="reader", help="who reads, for the record")
+    start.add_argument("--text", help="folder of scenes, default the work's text/")
+    start.add_argument("--trial", action="store_true", help="read only the first scene")
+    add(read, "next", run_read_next, "what the reader reads now", "id")
+    add(read, "note", run_read_note, "save the reader's note (JSON on stdin)", "id")
+    add(read, "report", run_read_report, "the problems of a finished reading", "id")
+    add(read, "run", run_read_run, "do the whole reading with an outside command",
+        "id").add_argument("--command", required=True,
+                           help=COMMAND_HELP)
+
+    duels = commands.add_parser("duel", help="two versions, judged blind").add_subparsers(
+        required=True)
+    add(duels, "start", run_duel_start, "open a duel between two files or folders", "a", "b")
+    add(duels, "next", run_duel_next, "what the judge reads now", "id")
+    add(duels, "vote", run_duel_vote, "save the vote (JSON on stdin)", "id")
+    add(duels, "result", run_duel_result, "who won in both orders", "id")
+    add(duels, "run", run_duel_run, "do both votes with an outside command", "id").add_argument(
+        "--command", required=True, help=COMMAND_HELP)
+
+    flow = commands.add_parser("flow", help="the enforced steps").add_subparsers(required=True)
+    add(flow, "next", run_flow_next, "the one stage to do now")
+    flow.add_parser("hook", help="answer an agent hook (its JSON on stdin)").add_argument(
+        "--event", required=True, choices=hooks.EVENTS)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            # Windows consoles default to a legacy code page, and a file name may not be UTF-8.
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+    args = build_parser().parse_args(argv)
+    if hasattr(args, "event"):
+        print(hooks.run(args.event, sys.stdin.buffer.read().decode("utf-8-sig", "replace")), end="")
+        return EXIT_OK
+    try:
+        envelope = args.run(args)
+    except BadInput as error:
+        print(Envelope(False, error.summary, {"problems": error.problems}).to_json())
+        return EXIT_BAD_INPUT
+    except OSError as error:
+        print(Envelope(False, f"File error: {error}").to_json())
+        return EXIT_BAD_INPUT
+    except WRONG_SHAPE as error:
+        print(Envelope(False, "A file or an answer does not have the shape it should: "
+                       f"{type(error).__name__}, {error}").to_json())
+        return EXIT_BAD_INPUT
+    print(envelope.to_json())
+    return EXIT_OK if envelope.ok else EXIT_PROBLEMS
+
+
+if __name__ == "__main__":
+    sys.exit(main())

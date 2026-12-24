@@ -1,0 +1,37 @@
+name: ci-fast
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-fast-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci-fast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: node --test .github/scripts/*.test.mjs
+      # A person answers for every pull request of the project with a
+      # `Signed-off-by` line; see CONTRIBUTING.md.
+      - if: github.event_name == 'pull_request' && github.event.pull_request.user.type != 'Bot'
+        run: >-
+          node --input-type=module -e
+          'import { main } from "./.github/scripts/sign-off.mjs"; main();'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      - uses: ./.github/actions/setup
+      - run: uv run --frozen python scripts/ci.py fast

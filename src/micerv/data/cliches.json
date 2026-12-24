@@ -1,0 +1,19 @@
+{
+  "about": "Phrases that give generated prose away, in Spanish and English. Regular expressions, case-insensitive. The premise and prose families started from ForjIA's game-soul list. Allow one on purpose in docs/soul.json, allowed_cliches.",
+  "cliches": [
+    {"id": "ai-default-names", "pattern": "\\b(?:Elara|Kael|Kaelen|Lyra|Zephyr|Seraphina|Thorne|Eldoria|Aetheria|Elysia|Aldric|Lysandra|Valoria|Elarion|Sylvara)\\b", "instead": "A name from the seed's real place, family or trade."},
+    {"id": "tapestry-prose", "pattern": "\\b(?:tapestry|tapiz) (?:of|de)\\b|\\ba testament to\\b|\\b(?:un )?testimonio (?:mudo|silencioso) de\\b|\\b(?:whispers of|susurros de)\\b|\\bethereal\\b|\\bet[ée]re[oa]s?\\b", "instead": "The plain word, or one concrete detail."},
+    {"id": "solid-silence", "pattern": "\\bel silencio (?:se hizo|era) (?:espeso|denso|ensordecedor|absoluto|sepulcral)\\b|\\b(?:un )?silencio (?:ensordecedor|sepulcral)\\b|\\bdeafening silence\\b|\\bthe silence (?:was|grew) (?:deafening|thick|heavy)\\b", "instead": "The one small sound that is left."},
+    {"id": "held-breath", "pattern": "\\bcontuvo (?:el aliento|la respiraci[óo]n)\\b|\\b(?:un )?aliento que no sab[íi]a que (?:estaba )?conten[íi]a\\b|\\ba breath (?:he|she|they|I) (?:didn'?t|hadn'?t) (?:know|known|realized)\\b", "instead": "A gesture only this character makes."},
+    {"id": "shiver-down-spine", "pattern": "\\b(?:un )?escalofr[íi]o (?:le |me )?recorri[óo]\\b|\\bshivers? (?:ran )?down (?:his|her|my|their) spine\\b", "instead": "What the body does in this place, with these hands."},
+    {"id": "pounding-heart", "pattern": "\\bel coraz[óo]n (?:le |me )(?:lat[íi]a|palpitaba) (?:con fuerza|desbocado|a mil)\\b|\\b(?:his|her|my|their) heart (?:pounded|raced|hammered)\\b", "instead": "An action the fear makes clumsy."},
+    {"id": "time-stopped", "pattern": "\\bel tiempo (?:pareci[óo] |parec[íi]a )?(?:detenerse|se detuvo|se congel[óo])\\b|\\btime (?:seemed to )?(?:stop|stopped|stood still)\\b", "instead": "The clock, tap or engine that kept going."},
+    {"id": "generic-opening", "pattern": "\\ben un mundo (?:donde|en el que)\\b|\\bin a world where\\b|\\bera una noche (?:oscura|fr[íi]a|lluviosa)\\b|\\bit was a dark\\b|\\bcuenta la leyenda\\b", "instead": "A person already doing something."},
+    {"id": "all-a-dream", "pattern": "\\btodo (?:hab[íi]a sido|fue|era) un sue[ñn]o\\b|\\bit (?:was|had been) all a dream\\b", "instead": "An ending that pays off the odd rule."},
+    {"id": "chosen-one", "pattern": "\\bel elegido\\b|\\bla elegida\\b|\\bthe chosen one\\b", "instead": "Someone with a specific debt, job or promise."},
+    {"id": "nothing-the-same", "pattern": "\\b(?:ya )?nada (?:volver[íi]a|volvi[óo]) a ser (?:lo mismo|igual|como antes)\\b|\\bnothing would ever be the same\\b", "instead": "The first thing that is different the next morning."},
+    {"id": "life-lesson-ending", "pattern": "\\b(?:comprendi[óo]|entendi[óo]|supo) (?:entonces )?que (?:la vida|el amor|la memoria|a veces)\\b|\\b(?:realized|understood) that (?:life|love|sometimes)\\b", "instead": "Stop one sentence earlier; let the last action say it."},
+    {"id": "as-you-know", "pattern": "\\bcomo (?:ya |bien )?sabes\\b|\\bcomo ambos sabemos\\b|\\bas you (?:well )?know\\b", "instead": "Give the fact to someone who needs it, or leave it out."},
+    {"id": "stated-feeling", "pattern": "\\bsinti[óo] (?:una? )?(?:profund[oa]|inmens[oa]|gran|extra[ñn][oa]|repentin[oa]) (?:tristeza|miedo|alegr[íi]a|alivio|soledad|paz|rabia|culpa|nostalgia)\\b|\\bfelt a (?:deep|profound|sudden|strange|wave of) (?:sadness|fear|joy|relief|loneliness|peace|anger|guilt)\\b", "instead": "What the feeling makes the character do."}
+  ]
+}

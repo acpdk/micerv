@@ -1,0 +1,9 @@
+title: "[Show] "
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you wrote or found
+      description: A finished text, a reading, a calibration result. Leave out private details.
+    validations:
+      required: true
