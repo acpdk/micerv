@@ -17,6 +17,8 @@ def _passages(finding: dict) -> list[tuple[str, str]]:
 
 def _planted(key: dict, scenes: dict[str, str]) -> list[dict]:
     planted = objects(key.get("planted"))
+    if not planted:
+        raise BadInput("The key lists no planted errors.")
     for item in planted:
         if not all(find(q, scenes.get(str(item.get("scene")), "")) for q in _quotes(item)):
             raise BadInput(f"Planted error '{item.get('id')}': its quotes are not in its scene.")

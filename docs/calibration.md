@@ -34,7 +34,8 @@ as part of it.
 - The published numbers are lower on harder sets: in
   [FlawedFictions](https://arxiv.org/html/2504.11900v3) the best models matched people (0.76) on
   stories of about 730 words and fell to 0.61 on stories of about 2,700.
-- The readers were told not to open the files; nothing stopped them. `micerv read run` does not
-  have that weakness and has only been tested with scripts in place of a model.
+- The readers were told not to open the files; nothing stopped them. `micerv read run`
+  starts the reader in an empty folder without saying where the work is, and has only been tested
+  with scripts in place of a model.
 - It measures coherence. Tension, "would stop here" and the earned ending have not been compared
   with people ([D2](debt.md)).

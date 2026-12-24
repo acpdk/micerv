@@ -1,4 +1,4 @@
-"""Run a reader as an outside command that sees only the prompt, never the work's folder."""
+"""Run a reader as an outside command. It gets the prompt and is not told where the work is."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from micerv.work import parse_object
 
 MAX_ATTEMPTS = 3
 TIMEOUT_SECONDS = 600
+FOLDER_VARIABLES = ("PWD", "OLDPWD", "CLAUDE_PROJECT_DIR")  # they name the work's folder
 
 
 def answer_from(output: str) -> dict:
@@ -25,14 +26,19 @@ def answer_from(output: str) -> dict:
 
 
 def ask(command: str, prompt: str) -> str:
-    arguments = shlex.split(command, posix=os.name != "nt")
-    if not arguments:
+    if not command.strip():
         raise BadInput("The reader command is empty.")
+    try:
+        # Windows programs split their own command line. Neither way goes through a shell.
+        arguments = command if os.name == "nt" else shlex.split(command)
+    except ValueError as error:
+        raise BadInput(f"The reader command cannot be read: {error}") from error
+    environment = {k: v for k, v in os.environ.items() if k not in FOLDER_VARIABLES}
     with tempfile.TemporaryDirectory() as empty_folder:
         try:
             result = subprocess.run(arguments, input=prompt, capture_output=True, encoding="utf-8",
-                                    errors="replace", cwd=empty_folder, timeout=TIMEOUT_SECONDS,
-                                    check=False)
+                                    errors="replace", cwd=empty_folder, env=environment,
+                                    timeout=TIMEOUT_SECONDS, check=False)
         except (OSError, subprocess.TimeoutExpired) as error:
             raise BadInput(f"The reader command failed: {error}") from error
     if result.returncode != 0:

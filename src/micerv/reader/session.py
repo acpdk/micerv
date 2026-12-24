@@ -7,7 +7,7 @@ from pathlib import Path
 
 from micerv.envelope import BadInput
 from micerv.reader import ledger
-from micerv.reader.notes import final_note_problems, scene_note_problems
+from micerv.reader.notes import final_note_problems, scene_note_problems, tidy
 from micerv.work import (
     STATE_DIR,
     create_record,
@@ -81,7 +81,7 @@ def current_scenes(root: Path, session: dict) -> dict[str, str]:
         if session["trial"] else scenes
 
 
-def _unchanged_scenes(root: Path, session: dict) -> dict[str, str]:
+def unchanged_scenes(root: Path, session: dict) -> dict[str, str]:
     scenes = current_scenes(root, session)
     if text_hash(scenes) != session["text_hash"]:
         raise BadInput(f"The text changed after reading {session['id']} started. Start a new one.")
@@ -90,7 +90,7 @@ def _unchanged_scenes(root: Path, session: dict) -> dict[str, str]:
 
 def next_step(root: Path, session_id: str) -> dict:
     session = load(root, session_id)
-    scenes, notes = _unchanged_scenes(root, session), session["notes"]
+    scenes, notes = unchanged_scenes(root, session), session["notes"]
     if session["final"] is not None:
         return {"step": "done"}
     if len(notes) < len(session["scenes"]):
@@ -107,8 +107,8 @@ def next_step(root: Path, session_id: str) -> dict:
 
 def add_note(root: Path, session_id: str, note: dict) -> str:
     """Save the note of the current step and return the step that follows."""
-    session = load(root, session_id)
-    scenes, notes = _unchanged_scenes(root, session), session["notes"]
+    session, note = load(root, session_id), tidy(note)
+    scenes, notes = unchanged_scenes(root, session), session["notes"]
     if session["final"] is not None:
         raise BadInput(f"Reading {session_id} is finished.")
     pending = ledger.open_questions(notes)

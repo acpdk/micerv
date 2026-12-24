@@ -27,7 +27,8 @@ it really says and not on the plan. The outcome is `text/<scene id>.md`: only th
 3. Discard the first way to stage it. Then write: enter late, let the turn happen in an action,
    leave early. Apply `voice-and-prose` and `dialogue`.
 4. Open the scene's questions through something seen, never by announcing a mystery.
-5. Keep to the planned `words`, give or take 30 %.
+5. Keep to the planned `words`, give or take 30 %. Leave a blank line between paragraphs and
+   between the lines of a dialogue.
 6. `micerv check prose`, then `micerv flow next`.
 7. **Trial:** after the first scene, a fresh `micerv-reader` reads it (`micerv read start --trial`).
    If it would stop there, rewrite the scene or go back to the outline. Do not write on: more

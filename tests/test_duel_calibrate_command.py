@@ -1,5 +1,6 @@
 import json
 import shlex
+import subprocess
 import sys
 from pathlib import Path
 
@@ -90,24 +91,52 @@ def test_every_calibration_key_quotes_its_planted_text_and_not_the_clean_one():
 
 
 def python(code: str) -> str:
-    return shlex.join([sys.executable, "-c", code]) if sys.platform != "win32" \
-        else f'{sys.executable} -c {code.replace(" ", chr(9))}'
+    arguments = [sys.executable, "-c", code]
+    return subprocess.list2cmdline(arguments) if sys.platform == "win32" else shlex.join(arguments)
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="the quoting of the test, not of the code")
-def test_the_command_gets_the_step_and_a_correction(tmp_path):
-    script = ("import sys; p = sys.stdin.read(); "
-              "print('Sure:', '{\"ok\": true}' if 'Was refused' in p else 'no json')")
+def test_the_command_gets_the_step_and_a_correction():
+    script = ("import sys; p = sys.stdin.buffer.read().decode(); "
+              "print('Sure:', '{\"ok\": true}' if 'Was refused' in p and 'ñ' in p else 'no json')")
     saved = []
     command.answer_step(python(script), {"text": "ñ"}, saved.append)
     assert saved == [{"ok": True}]
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="the quoting of the test, not of the code")
-def test_a_command_that_fails_or_never_answers_well_stops():
-    for script in ("import sys; sys.exit(3)", "print('no')"):
+@pytest.mark.parametrize(("script", "reason"), [("import sys; sys.exit(3)", "exit 3"),
+                                                ("print('no')", "after 3 attempts")])
+def test_a_command_that_fails_or_never_answers_well_stops(script, reason):
+    with pytest.raises(BadInput, match=reason):
+        command.answer_step(python(script), {}, lambda _: None)
+
+
+def test_a_command_that_cannot_start_is_refused():
+    for wrong in ("", "  ", "no-such-program-here", "no-such-program 'open quote"):
         with pytest.raises(BadInput):
-            command.answer_step(python(script), {}, lambda _: None)
-    for missing in ("", "no-such-program-here"):
-        with pytest.raises(BadInput):
-            command.ask(missing, "x")
+            command.ask(wrong, "x")
+
+
+def test_the_command_is_not_told_where_the_work_is(tmp_path, monkeypatch):
+    for name in ("PWD", "OLDPWD", "CLAUDE_PROJECT_DIR"):
+        monkeypatch.setenv(name, str(tmp_path))
+    monkeypatch.chdir(tmp_path)
+    seen = command.ask(python("import os; print(os.getcwd(), list(os.environ.values()))"), "")
+    assert str(tmp_path) not in seen
+
+
+def test_a_duel_needs_two_different_texts_and_two_votes(versions):
+    old = versions / "old.md"
+    with pytest.raises(BadInput, match="same text"):
+        duel.start(versions, old, old)
+    (versions / "empty.md").write_text(" ", encoding="utf-8")
+    with pytest.raises(BadInput, match="need text"):
+        duel.start(versions, old, versions / "empty.md")
+    duel_id = duel.start(versions, old, versions / "new.md")
+    with pytest.raises(BadInput, match="needs 2 votes"):
+        duel.result(versions, duel_id)
+    for _ in range(2):
+        with pytest.raises(BadInput, match="needs 'better'"):
+            duel.vote(versions, duel_id, {"better": "three"})
+        duel.vote(versions, duel_id, vote("one", duel.next_step(versions, duel_id)["one"]))
+    with pytest.raises(BadInput, match="finished"):
+        duel.vote(versions, duel_id, vote("one", SCENE_1))

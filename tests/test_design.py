@@ -1,3 +1,4 @@
+import pytest
 from conftest import valid_brief, valid_outline, valid_soul
 
 from micerv.cli import BLANK_WORK
@@ -63,3 +64,43 @@ def test_scenes_are_numbered_in_order_and_fit_the_length():
     outline["scenes"].reverse()
     assert any("reading order" in p for p in check_outline(outline, 1000))
     assert any("add up" in p for p in check_outline(valid_outline(), 2000))
+
+
+def changed(data, path, value):
+    """A copy with the value at the path replaced."""
+    if not path:
+        return value
+    copy = data.copy()
+    copy[path[0]] = changed(copy[path[0]], path[1:], value)
+    return copy
+
+
+@pytest.mark.parametrize(("path", "value", "expected"), [
+    (["voice", "rules"], ["one", "two"], "at least 3 rules"),
+    (["voice", "tense"], "", "'tense' is empty"),
+    (["characters"], [], "'characters' is empty"),
+    (["characters"], ["Marta"], "list of objects"),
+    (["characters", 0, "habit"], "<habit>", "'habit' is empty"),
+    (["decisions", 0, "id"], "other", "'premise' is missing"),
+    (["allowed_cliches"], ["held-breath"], "is an object"),
+    (["allowed_cliches"], {"no-such-id": "because"}, "known id"),
+    (["allowed_cliches"], {"held-breath": ""}, "known id"),
+])
+def test_each_part_of_the_soul_is_checked(path, value, expected):
+    assert expected in " ".join(check_soul(changed(valid_soul(), path, value)))
+
+
+@pytest.mark.parametrize(("path", "value", "expected"), [
+    (["scenes"], valid_outline()["scenes"][:1], "at least 2"),
+    (["scenes", 1], "02-the-wardrobe", "list of objects"),
+    (["scenes", 0, "id"], "the key", "look like 01-the-key"),
+    (["scenes", 0, "goal"], "", "'goal' is empty"),
+    (["scenes", 1, "turn"], "", "'turn' is empty"),
+    (["scenes", 0, "words"], 10 ** 400, "whole number"),
+    (["scenes", 0, "words"], 0, "whole number"),
+    (["scenes", 0, "opens"], [], "opens no question"),
+    (["scenes", 1, "opens"], ["who closed it?"], "list of objects"),
+    (["scenes", 1, "closes"], "door", "list of question ids"),
+])
+def test_each_part_of_the_outline_is_checked(path, value, expected):
+    assert expected in " ".join(check_outline(changed(valid_outline(), path, value), 1000))

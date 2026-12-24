@@ -12,4 +12,7 @@ tool = ["uv", "run", "--isolated", "--no-project", "--with", str(wheel), "micerv
 with tempfile.TemporaryDirectory() as folder:
     subprocess.run([*tool, "init"], cwd=folder, check=True)
     # Reads the cliché list, which is package data.
+    scene = Path(folder) / "text/01-one.md"
+    scene.parent.mkdir()
+    scene.write_text("Nada.", encoding="utf-8")
     subprocess.run([*tool, "check", "prose"], cwd=folder, check=True)

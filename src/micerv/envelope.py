@@ -7,6 +7,9 @@ from dataclasses import dataclass, field
 
 EXIT_OK, EXIT_PROBLEMS, EXIT_BAD_INPUT = 0, 1, 2
 
+# What a file edited by hand raises when its values are not where the command wrote them.
+WRONG_SHAPE = (AttributeError, LookupError, TypeError, ValueError)
+
 
 @dataclass
 class Envelope:

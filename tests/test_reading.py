@@ -1,12 +1,23 @@
 import json
+from concurrent.futures import ThreadPoolExecutor
 from random import Random
 
 import pytest
-from conftest import SCENE_1, SCENE_2, SCENES, final_note, first_note, second_note
+from conftest import (
+    SCENE_1,
+    SCENE_2,
+    SCENES,
+    final_note,
+    first_note,
+    scene_note,
+    second_note,
+    write_json,
+    write_scenes,
+)
 
 from micerv.envelope import BadInput
 from micerv.reader import report, session
-from micerv.work import read_object, text_hash
+from micerv.work import create_record, read_object, records, text_hash
 
 
 def read_all(root, *notes, trial=False):
@@ -84,7 +95,7 @@ def test_a_forgotten_question_is_reported(text):
 
 def test_boredom_and_an_unearned_ending_are_reported(text):
     ending = {"earned": False, "why": "Out of nowhere.", "quote": "dentro solo hay otra llave"}
-    found = problems_of(text, first_note(opens=[]), second_note(closes=[], keep_reading=False),
+    found = problems_of(text, first_note(opens=[], keep_reading=False), second_note(closes=[]),
                         final_note(ending=ending))
     assert len(found) == 3
 
@@ -103,7 +114,7 @@ def test_the_text_cannot_change_under_a_reading(text):
 
 
 def test_clean_readings_must_outnumber_the_others(text):
-    bad = (first_note(), second_note(keep_reading=False), final_note())
+    bad = (first_note(keep_reading=False), second_note(), final_note())
     good = (first_note(), second_note(), final_note())
     assert report.verdict_problems(text, text_hash(SCENES), False)
     read_all(text, *bad)
@@ -155,6 +166,111 @@ def test_hostile_final_notes_are_refused(text, junk):
 def test_a_reading_id_cannot_leave_its_folder(text, name):
     with pytest.raises(BadInput):
         session.load(text, name)
+
+
+def test_a_reading_id_cannot_name_a_file_that_exists(text):
+    write_json(text / "work.json", {"kind": "short-story"})
+    session.start(text, text / "text", "tester", False)
+    with pytest.raises(BadInput, match="no record"):
+        session.load(text, "../../work")
+
+
+def test_a_reader_who_stops_after_the_last_scene_has_not_stopped(text):
+    assert problems_of(text, first_note(), second_note(keep_reading=False), final_note()) == []
+
+
+def test_whole_numbers_count_as_text_and_unknown_keys_are_dropped(text):
+    fact = {"subject": "Marta", "attribute": "age", "value": 12, "quote": "Marta tiene doce años"}
+    question = {"id": 1, "question": "What does it open?", "quote": "qué puerta abre esa llave"}
+    forgotten = [{"id": 1, "verdict": "forgotten", "why": "Never opened."}]
+    reading = read_all(text, first_note(facts=[fact], opens=[question], extra="x" * 9),
+                       second_note(closes=[]), final_note(open_questions=forgotten))
+    saved = session.load(text, reading)
+    assert saved["notes"][0]["facts"][0]["value"] == "12"
+    assert "extra" not in saved["notes"][0]
+    assert "forgets the question" in report.problems(saved)[0]
+
+
+@pytest.mark.parametrize("changes", [{"value": "x" * 5_000_001}, {"value": "\ud800"}])
+def test_a_note_that_could_not_be_read_back_is_not_saved(text, changes):
+    reading = read_all(text)
+    fact = {**first_note()["facts"][0], **changes}
+    with pytest.raises(BadInput):
+        session.add_note(text, reading, first_note(facts=[fact]))
+    assert session.load(text, reading)["notes"] == []
+
+
+def test_a_list_has_a_limit(text):
+    reading = read_all(text)
+    with pytest.raises(BadInput) as refused:
+        session.add_note(text, reading, first_note(facts=first_note()["facts"] * 201))
+    assert "at most 200" in refused.value.problems[0]
+
+
+def test_records_saved_at_once_keep_every_one(tmp_path):
+    with ThreadPoolExecutor(16) as pool:
+        ids = list(pool.map(lambda n: create_record(tmp_path, "v", {"n": n}), range(80)))
+    assert len(set(ids)) == 80
+    assert {r["n"] for r in records(tmp_path)} == set(range(80))
+    assert not list(tmp_path.glob("*.claim")) + list(tmp_path.glob(".*"))
+
+
+def test_a_trial_that_fails_reports_the_text_as_it_is_now(text):
+    read_all(text, first_note(opens=[]), final_note(conflicts=[]), trial=True)
+    assert "ask nothing" in report.verdict_problems(
+        text, text_hash({"01-the-key": SCENE_1}), True)[0]
+    assert "no fresh reader" in report.verdict_problems(text, "the scene, rewritten", True)[0]
+
+
+BAD_QUOTE = "esto no está escrito"
+
+
+@pytest.mark.parametrize(("position", "changes", "expected"), [
+    (0, {"opens": [{"id": "q", "question": "Why?", "quote": BAD_QUOTE}]}, "'q': the quote"),
+    (0, {"opens": first_note()["opens"] * 2}, "give it a new id"),
+    (1, {"opens": first_note()["opens"]}, "give it a new id"),
+    (1, {"closes": [{"id": "door", "quote": BAD_QUOTE}]}, "closes 'door': the quote"),
+    (1, {"closes": [{"id": "window", "quote": "abre el armario"}]}, "not an open question"),
+    (1, {"contradictions": [{"what": "x", "scene": "02-the-wardrobe", "quote": "cumple trece años",
+                             "scene_before": "01-the-key", "quote_before": BAD_QUOTE}]},
+     "the earlier side"),
+    (2, {"conflicts": [{"id": "c1", "verdict": "maybe", "why": "x"}]}, "'verdict' is one of"),
+    (2, {"conflicts": final_note()["conflicts"] * 2}, "one verdict each"),
+    (2, {"ending": {"earned": True, "why": "x", "quote": BAD_QUOTE}}, "ending: the quote"),
+])
+def test_each_part_of_a_note_is_checked(text, position, changes, expected):
+    makers = (first_note, second_note, final_note)
+    reading = read_all(text, *(make() for make in makers[:position]))
+    with pytest.raises(BadInput) as refused:
+        session.add_note(text, reading, makers[position](**changes))
+    assert expected in " ".join(refused.value.problems)
+
+
+def test_a_finished_reading_takes_no_more_notes(text):
+    reading = read_all(text, first_note(), second_note(), final_note())
+    with pytest.raises(BadInput, match="finished"):
+        session.add_note(text, reading, final_note())
+
+
+def test_a_contradiction_seen_at_the_end_and_a_flat_stretch_are_reported(tmp_path):
+    scenes = {f"0{n}-day": f"El día {n} llovió sobre el puerto y nadie salió." for n in (1, 2, 3)}
+    write_scenes(tmp_path, scenes)
+    seen = {"what": "It rained twice.", "scene": "03-day", "quote": "El día 3 llovió",
+            "scene_before": "01-day", "quote_before": "El día 1 llovió"}
+    question = {"id": "q", "question": "Who?", "quote": "nadie salió" + "."}
+    notes = [scene_note(i, t, tension=20, opens=[question] if i == "01-day" else [])
+             for i, t in scenes.items()]
+    found = problems_of(tmp_path, *notes, {
+        "conflicts": [], "contradictions": [seen],
+        "open_questions": [{"id": "q", "verdict": "deliberate", "why": "x"}],
+        "ending": {"earned": True, "why": "x", "quote": "El día 3 llovió"}})
+    assert "It rained twice." in found[0] and "flat" in found[1]
+
+
+def test_a_text_with_too_many_scenes_is_refused(tmp_path):
+    write_scenes(tmp_path, {f"{n:03d}-day": "Nada." for n in range(1, 202)})
+    with pytest.raises(BadInput, match="at most 200"):
+        session.start(tmp_path, tmp_path / "text", "tester", False)
 
 
 def test_a_cut_while_saving_keeps_the_previous_note(text, monkeypatch):

@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from micerv import design, export, guardian, prose
-from micerv.envelope import BadInput
+from micerv.envelope import WRONG_SHAPE, BadInput
 from micerv.reader import report
 from micerv.work import (
     OUTLINE_FILE,
@@ -62,8 +62,9 @@ def check_soul(work: Work) -> list[str]:
 
 
 def check_outline(work: Work) -> list[str]:
-    return design.check_outline(work.outline, work.brief["target_words"]) if work.outline \
-        else [f"{OUTLINE_FILE} does not exist"]
+    if not work.outline:
+        return [f"{OUTLINE_FILE} does not exist"]
+    return check_brief(work) or design.check_outline(work.outline, work.brief["target_words"])
 
 
 def scene_problems(work: Work, scene_ids: list[str]) -> list[str]:
@@ -86,7 +87,8 @@ def check_trial(work: Work) -> list[str]:
     first = next(iter(work.planned()))
     if first not in work.scenes:
         return [f"{TEXT_DIR}/{first}.md does not exist"]
-    standing = report.verdict_problems(work.root, None, trial=True)
+    current = text_hash({first: work.scenes[first]})
+    standing = report.verdict_problems(work.root, current, trial=True)
     return standing if not standing else scene_problems(work, [first]) + standing
 
 
@@ -109,8 +111,8 @@ def check_delivery(work: Work) -> list[str]:
     if not path.is_file():
         return ["the finished text has not been exported"]
     saved = read_object(path)
-    if saved.get("text_hash") != text_hash(work.scenes):
-        return ["the text changed after the export"]
+    if saved["content"] != export.content_hash(work.brief, work.scenes):
+        return ["the text, its title or its author changed after the export"]
     return [f"{name} does not exist" for name in saved["files"] if not (work.root / name).is_file()]
 
 
@@ -129,10 +131,11 @@ STAGES = (
     Stage("draft", "Every scene", "scene-writing",
           "Write the next missing scene, in order, one worker at a time.", check_draft),
     Stage("reading", "The reader bot reads the whole text", "reader-bot",
-          "Have a fresh reader read the whole text: `micerv read start`. Fix what it finds "
-          "(skill revision), then use a new reader.", check_reading),
+          "If findings of a reading are listed, fix the text first (skill revision). Then have a "
+          "new reader read it whole: `micerv read start`.", check_reading),
     Stage("guardian", "The soul guardian accepts the text", "soul-guardian",
-          "Have a fresh guardian judge the text and record it with `micerv judge`.",
+          "If findings of the guardian are listed, fix the text first (skill revision), which "
+          "needs a new reading. Otherwise have a fresh guardian judge it with `micerv judge`.",
           check_guardian),
     Stage("delivery", "The finished text", "micerv-start",
           "Run `micerv export`, then tell the person what no human has read yet.",
@@ -147,6 +150,9 @@ def evaluate(work: Work) -> tuple[Stage | None, list[str]]:
             problems = stage.check(work)
         except BadInput as error:
             problems = [error.summary, *error.problems]
+        except WRONG_SHAPE as error:
+            problems = [f"a file of this work is damaged ({type(error).__name__}: {error}). If it "
+                        "is in .micerv/, the person must delete it by hand"]
         if problems:
             return stage, problems
     return None, []

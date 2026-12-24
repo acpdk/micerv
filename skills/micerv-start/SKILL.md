@@ -32,7 +32,8 @@ a run resumes in any session.
    - Who will read it, how long (1,000 to 15,000 words), and in which language (`es` or `en`)?
    - Shall I finish it in one go (`one-shot`) or stop for you after each stage (`guided`)?
    "You decide" is a valid answer to all but the first. Tell them what you decided.
-4. **Write the brief.** `micerv init`, then fill `work.json` with their answers. Keep the seed in
+4. **Write the brief.** `micerv init`, then fill `work.json` with their answers (`author` only if they want
+   a name in the book). Keep the seed in
    their own words. Never invent a seed: without one, ask again with three kinds of example.
 5. **Follow the flow.** Run `micerv flow next`, load the skill it names, do that one step, repeat.
    In `guided` mode show the result and wait after each stage. In `one-shot` ask nothing more.

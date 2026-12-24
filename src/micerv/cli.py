@@ -8,12 +8,22 @@ from collections.abc import Callable
 from pathlib import Path
 
 from micerv import export, guardian, prose
-from micerv.envelope import EXIT_BAD_INPUT, EXIT_OK, EXIT_PROBLEMS, BadInput, Envelope, checked
+from micerv.envelope import (
+    EXIT_BAD_INPUT,
+    EXIT_OK,
+    EXIT_PROBLEMS,
+    WRONG_SHAPE,
+    BadInput,
+    Envelope,
+    checked,
+)
 from micerv.flow import hooks, stages
 from micerv.reader import calibrate, command, duel, report, session
 from micerv.work import (
+    MAX_FILE_BYTES,
     TEXT_DIR,
     WORK_FILE,
+    decode,
     find_root,
     parse_object,
     read_object,
@@ -23,11 +33,13 @@ from micerv.work import (
 
 BLANK_WORK = {
     "format": 1, "kind": "short-story", "language": "es", "mode": "one-shot",
-    "title": "<working title>", "audience": "<who reads it>", "target_words": 3000,
+    "title": "<working title>", "author": "", "audience": "<who reads it>", "target_words": 3000,
     "soul": {"seed": "<something true of the person, in their words>",
              "emotion": "<what the reader feels at the end>",
              "odd_rule": "<the one thing that works differently here>"},
 }
+COMMAND_HELP = ("reads the prompt on stdin and prints the answer; it runs in an empty folder, so "
+                "give absolute paths")
 
 
 def work_root() -> Path:
@@ -43,7 +55,7 @@ def state_root() -> Path:
 
 
 def stdin_object() -> dict:
-    return parse_object(sys.stdin.read(), "stdin")
+    return parse_object(decode(sys.stdin.buffer.read(MAX_FILE_BYTES + 1), "stdin"), "stdin")
 
 
 def run_init(args: argparse.Namespace) -> Envelope:
@@ -58,6 +70,8 @@ def run_init(args: argparse.Namespace) -> Envelope:
 def run_check(args: argparse.Namespace) -> Envelope:
     work = stages.load(work_root())
     if args.what == "prose":
+        if not work.scenes:
+            raise BadInput(f"There are no scenes in {TEXT_DIR}/.")
         allowed = work.soul.get("allowed_cliches")
         return checked("Prose", prose.cliche_problems(
             work.scenes, set(allowed) if isinstance(allowed, dict) else set()),
@@ -145,7 +159,7 @@ def run_calibrate(args: argparse.Namespace) -> Envelope:
     root = state_root()
     reading = session.load(root, args.id)
     result = calibrate.score(reading, read_object(Path(args.key)),
-                             session.current_scenes(root, reading))
+                             session.unchanged_scenes(root, reading))
     return Envelope(True, f"Found {len(result['found'])} of {result['planted']} planted errors, "
                     f"{len(result['false_alarms'])} false alarm(s).", result)
 
@@ -153,13 +167,14 @@ def run_calibrate(args: argparse.Namespace) -> Envelope:
 def run_export(args: argparse.Namespace) -> Envelope:
     root = work_root()
     work = stages.load(root)
-    if not args.draft and not stages.is_past(work, "guardian"):
+    finished = stages.is_past(work, "guardian")
+    if not args.draft and not finished:
         stage, problems = stages.evaluate(work)
         return checked(f"Export refused, stage {stage.id} fails (--draft exports anyway)", problems)
     if stages.check_brief(work) or not work.scenes:
         raise BadInput("Export needs a valid work.json and at least one scene.")
     return Envelope(True, "Exported.", {"files": export.build(root, work.brief, work.scenes)},
-                    ["This is a draft: not every check passes."] if args.draft else [])
+                    ["This is a draft: not every check passes."] if not finished else [])
 
 
 def run_flow_next(args: argparse.Namespace) -> Envelope:
@@ -203,7 +218,7 @@ def build_parser() -> argparse.ArgumentParser:
     add(read, "report", run_read_report, "the problems of a finished reading", "id")
     add(read, "run", run_read_run, "do the whole reading with an outside command",
         "id").add_argument("--command", required=True,
-                           help="reads the prompt on stdin and prints the answer")
+                           help=COMMAND_HELP)
 
     duels = commands.add_parser("duel", help="two versions, judged blind").add_subparsers(
         required=True)
@@ -212,7 +227,7 @@ def build_parser() -> argparse.ArgumentParser:
     add(duels, "vote", run_duel_vote, "save the vote (JSON on stdin)", "id")
     add(duels, "result", run_duel_result, "who won in both orders", "id")
     add(duels, "run", run_duel_run, "do both votes with an outside command", "id").add_argument(
-        "--command", required=True, help="reads the prompt on stdin and prints the answer")
+        "--command", required=True, help=COMMAND_HELP)
 
     flow = commands.add_parser("flow", help="the enforced steps").add_subparsers(required=True)
     add(flow, "next", run_flow_next, "the one stage to do now")
@@ -224,10 +239,11 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdin, sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
-            stream.reconfigure(encoding="utf-8")  # Windows consoles default to a legacy code page
+            # Windows consoles default to a legacy code page, and a file name may not be UTF-8.
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     args = build_parser().parse_args(argv)
     if hasattr(args, "event"):
-        print(hooks.run(args.event, sys.stdin.read()), end="")
+        print(hooks.run(args.event, sys.stdin.buffer.read().decode("utf-8-sig", "replace")), end="")
         return EXIT_OK
     try:
         envelope = args.run(args)
@@ -236,6 +252,10 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_BAD_INPUT
     except OSError as error:
         print(Envelope(False, f"File error: {error}").to_json())
+        return EXIT_BAD_INPUT
+    except WRONG_SHAPE as error:
+        print(Envelope(False, "A file or an answer does not have the shape it should: "
+                       f"{type(error).__name__}, {error}").to_json())
         return EXIT_BAD_INPUT
     print(envelope.to_json())
     return EXIT_OK if envelope.ok else EXIT_PROBLEMS

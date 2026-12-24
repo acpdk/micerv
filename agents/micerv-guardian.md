@@ -1,7 +1,7 @@
 ---
 name: micerv-guardian
 description: Judges whether a finished text keeps its soul and saves an accept or a fix with exact quotes. Use at the guardian stage, always as a new agent that wrote none of the text.
-tools: Read, Write, Grep, Glob, Bash
+tools: Read, Write, Grep, Glob, Bash, Skill
 model: opus
 ---
 

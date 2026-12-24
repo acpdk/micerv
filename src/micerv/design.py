@@ -29,6 +29,13 @@ def objects(value: object) -> list[dict]:
     return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
 
 
+def list_problems(item: dict, names: tuple[str, ...], where: str = "") -> list[str]:
+    """`objects` drops what is not an object; this says so instead of losing it in silence."""
+    return [f"{where}'{name}' must be a list of objects (empty when there are none)"
+            for name in names
+            if not isinstance(item.get(name), list) or len(objects(item[name])) != len(item[name])]
+
+
 def mapping(value: object) -> dict:
     return value if isinstance(value, dict) else {}
 
@@ -52,6 +59,9 @@ def check_brief(work: dict) -> list[str]:
 
 
 def check_soul(soul: dict) -> list[str]:
+    problems = list_problems(soul, ("decisions", "characters"), "soul: ")
+    if problems:
+        return problems
     problems = _decision_problems(objects(soul.get("decisions")))
     voice = mapping(soul.get("voice"))
     problems += missing_fields(voice, ("narrator", "tense"), "soul voice")
@@ -63,8 +73,10 @@ def check_soul(soul: dict) -> list[str]:
         problems.append("soul: 'characters' is empty")
     for index, character in enumerate(characters, 1):
         problems += missing_fields(character, CHARACTER_FIELDS, f"soul character {index}")
-    known = cliche_ids()
-    for cliche, reason in mapping(soul.get("allowed_cliches")).items():
+    known, allowed = cliche_ids(), soul.get("allowed_cliches", {})
+    if not isinstance(allowed, dict):
+        problems.append("soul: 'allowed_cliches' is an object, {id: reason}")
+    for cliche, reason in mapping(allowed).items():
         if cliche not in known or not is_filled(reason):
             problems.append(f"soul allowed_cliches: '{cliche}' needs a known id and a reason")
     return problems
@@ -88,10 +100,14 @@ def _decision_problems(decisions: list[dict]) -> list[str]:
 
 
 def check_outline(outline: dict, target_words: int) -> list[str]:
+    problems = list_problems(outline, ("scenes",), "outline: ")
     scenes = objects(outline.get("scenes"))
+    for scene in scenes:
+        problems += list_problems(scene, ("opens",), f"outline {scene.get('id')}: ")
+    if problems:
+        return problems
     if len(scenes) < 2:
         return ["outline: 'scenes' needs at least 2 scenes"]
-    problems: list[str] = []
     ids = [str(s.get("id")) for s in scenes]
     if any(not SCENE_ID.fullmatch(i) for i in ids):
         problems.append("outline: scene ids look like 01-the-key")
@@ -105,8 +121,8 @@ def check_outline(outline: dict, target_words: int) -> list[str]:
 
 def _length_problems(scenes: list[dict], target_words: int) -> list[str]:
     lengths = [s.get("words") for s in scenes]
-    if any(not is_whole(n) or n < 1 for n in lengths):
-        return ["outline: every scene needs 'words', a whole number"]
+    if any(not is_whole(n) or not 1 <= n <= target_words for n in lengths):
+        return [f"outline: every scene needs 'words', a whole number, 1 to {target_words}"]
     total = sum(lengths)
     if abs(total - target_words) > TOTAL_WORDS_TOLERANCE * target_words:
         return [f"outline: the scenes add up to {total} words; the target is {target_words}"]
@@ -117,7 +133,9 @@ def _question_problems(ids: list[str], scenes: list[dict], left_open: dict) -> l
     """Each question a scene opens is closed later, or left open with a reason."""
     problems, pending = [], {}
     for scene_id, scene in zip(ids, scenes, strict=True):
-        closes = scene.get("closes")
+        closes = scene.get("closes", [])
+        if not isinstance(closes, list):
+            problems.append(f"outline {scene_id}: 'closes' is a list of question ids")
         for question in closes if isinstance(closes, list) else []:
             if pending.pop(str(question), None) is None:
                 problems.append(f"outline {scene_id}: closes '{question}', which is not open")

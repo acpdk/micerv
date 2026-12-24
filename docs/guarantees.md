@@ -11,6 +11,7 @@ fails when a guarantee names no test, when a test does not exist, or when a gap 
 - Test: tests/test_reading.py::test_a_scene_not_read_yet_cannot_be_quoted
 - Test: tests/test_quotes_and_prose.py::test_a_short_or_wrong_quote_never_counts
 - Test: tests/test_duel_calibrate_command.py::test_a_vote_quotes_the_version_it_chose
+- Test: tests/test_flow.py::test_a_verdict_without_its_evidence_is_refused
 
 ## G2. The command shows the reader neither the plan nor what comes next
 
@@ -22,6 +23,7 @@ fails when a guarantee names no test, when a test does not exist, or when a gap 
 
 - Test: tests/test_flow.py::test_a_whole_work_walks_every_stage
 - Test: tests/test_reading.py::test_the_text_cannot_change_under_a_reading
+- Test: tests/test_flow.py::test_a_new_title_needs_a_new_export
 - Test: tests/test_reading.py::test_a_reading_of_another_folder_proves_nothing_about_the_work
 
 ## G4. Asking again does not remove a problem
@@ -34,6 +36,8 @@ fails when a guarantee names no test, when a test does not exist, or when a gap 
 - Test: tests/test_flow.py::test_prose_is_locked_until_its_design_passes
 - Test: tests/test_flow.py::test_evidence_cannot_be_written_by_hand
 - Test: tests/test_flow.py::test_evidence_can_be_read_and_committed
+- Test: tests/test_flow.py::test_the_guard_finds_the_work_from_a_folder_above
+- Test: tests/test_flow.py::test_a_damaged_record_opens_nothing_and_says_so
 - Not tested: every way in which a shell command can write a file (D4)
 
 ## G6. The hooks never lock the person out
@@ -41,6 +45,7 @@ fails when a guarantee names no test, when a test does not exist, or when a gap 
 - Test: tests/test_flow.py::test_hooks_say_nothing_outside_a_work_and_never_crash
 - Test: tests/test_flow.py::test_a_one_shot_run_is_held_three_times_on_the_same_problems
 - Test: tests/test_flow.py::test_a_guided_work_and_the_kickoff_are_never_held
+- Test: tests/test_flow.py::test_a_planted_counter_cannot_hold_forever
 
 ## G7. Broken input is an error with its reason, never a crash
 
@@ -54,7 +59,16 @@ fails when a guarantee names no test, when a test does not exist, or when a gap 
 ## G8. A cut while saving keeps the notes already saved
 
 - Test: tests/test_reading.py::test_a_cut_while_saving_keeps_the_previous_note
+- Test: tests/test_reading.py::test_a_note_that_could_not_be_read_back_is_not_saved
+- Test: tests/test_reading.py::test_records_saved_at_once_keep_every_one
 
-## G9. A reading's id cannot reach a file outside its folder
+## G9. A downloaded work cannot make the command read or write outside its folder
 
 - Test: tests/test_reading.py::test_a_reading_id_cannot_leave_its_folder
+- Test: tests/test_reading.py::test_a_reading_id_cannot_name_a_file_that_exists
+- Test: tests/test_cli_and_export.py::test_links_are_not_followed
+- Test: tests/test_cli_and_export.py::test_an_export_never_writes_through_a_link
+
+## G10. An export does not overwrite what the person changed
+
+- Test: tests/test_cli_and_export.py::test_a_file_the_person_edited_is_not_overwritten

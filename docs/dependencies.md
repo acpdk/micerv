@@ -17,5 +17,5 @@ workflows' actions are pinned by commit.
 
 | Part | Why not a library |
 |---|---|
-| EPUB writer (`export.py`) | One text and a table of contents: about 60 lines against a dependency with an XML parser |
+| EPUB writer (`export.py`) | One text and a table of contents: about 100 lines against a dependency with an XML parser |
 | Checks of JSON files (`design.py`, `reader/notes.py`) | The rules cross files and texts, which a schema cannot say |

@@ -30,7 +30,7 @@ fix. The outcome is a verdict saved with `micerv judge`, tied to the exact text.
    - Could any scene move to another story without changes?
    - Does the last line leave the promised emotion, or name it?
    - Do two characters speak alike with the names covered?
-3. Decide. `accept` needs three passages that only this work could hold. If you cannot find three,
+3. Decide. `accept` needs three different passages that only this work could hold. If you cannot find three,
    that is the finding. `fix` needs findings a writer can act on.
 4. Send it: `micerv judge < verdict.json`.
 

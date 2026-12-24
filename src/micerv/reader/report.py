@@ -7,7 +7,7 @@ from pathlib import Path
 from micerv.envelope import BadInput
 from micerv.quotes import normalise
 from micerv.reader import ledger, session
-from micerv.work import records, text_hash
+from micerv.work import TEXT_DIR, records, text_hash
 
 FLAT_SCENES = 3  # scenes in a row
 FLAT_SPREAD = 10  # a smaller gap between two tension scores is noise (arXiv 2611.00469)
@@ -62,8 +62,10 @@ def problems(reading: dict) -> list[str]:
     notes = reading["notes"]
     found = [f"{c['scene']}: contradiction, {c['what']} Here: \"{c['quote']}\". Before, in "
              f"{c['scene_before']}: \"{c['quote_before']}\"." for c in contradictions(reading)]
+    # After the last scene of the whole text there is nothing left to go on to.
     found += [f"{n['scene']}: the reader would stop here. Weakest: \"{n['weakest']['quote']}\" "
-              f"({n['weakest']['why']})" for n in notes if not n["keep_reading"]]
+              f"({n['weakest']['why']})" for n in (notes if reading["trial"] else notes[:-1])
+              if not n["keep_reading"]]
     if not notes[0]["opens"]:
         found.append(f"{notes[0]['scene']}: the first scene made the reader ask nothing")
     if reading["trial"]:
@@ -84,25 +86,27 @@ def summary(root: Path, reading: dict) -> dict:
             "weakest": [{"scene": n["scene"], **n["weakest"]} for n in reading["notes"]]}
 
 
-def verdict_problems(root: Path, expected_hash: str | None, trial: bool) -> list[str]:
+def verdict_problems(root: Path, current_hash: str, trial: bool) -> list[str]:
     """Problems that stand after every finished reading of the work's own text.
 
-    expected_hash None accepts any version of the text. Clean readings must outnumber the ones
-    with problems, so neither one false alarm nor one lucky reading decides.
+    Clean readings must outnumber the ones with problems, so neither one false alarm nor one
+    lucky reading decides. A trial that passed once, with any version of the scene, stays passed.
     """
     readings = [r for r in records(root / session.READINGS)
-                if r["trial"] is trial and r["final"] is not None and r["text"] == "text"
-                and expected_hash in (None, r["text_hash"])]
-    if not readings:
-        return ["no fresh reader has finished " + ("the trial scene" if trial
-                                                   else "the text as it is now")]
-    if expected_hash is None:
-        return min((_majority([r for r in readings if r["text_hash"] == version])
-                    for version in {r["text_hash"] for r in readings}), key=len)
-    return _majority(readings)
+                if r["trial"] is trial and r["final"] is not None and r["text"] == TEXT_DIR]
+    versions: dict[str, list[dict]] = {}
+    for reading in readings:
+        versions.setdefault(reading["text_hash"], []).append(reading)
+    if trial and any(not _majority(same_text) for same_text in versions.values()):
+        return []
+    if current_hash not in versions:
+        return ["no fresh reader has finished " + ("the trial scene" if trial else "the text")
+                + " as it is now"]
+    return _majority(versions[current_hash])
 
 
 def _majority(readings: list[dict]) -> list[str]:
+    """Empty when the clean readings are more than the others."""
     failed = [(r["id"], p) for r in readings if (p := problems(r))]
     if len(readings) - len(failed) > len(failed):
         return []

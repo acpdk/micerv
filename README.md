@@ -63,7 +63,8 @@ refuse steps.
 | `micerv calibrate ID KEY` | Scores a reading against planted errors |
 | `micerv export` | Markdown and EPUB |
 
-Every command answers with one JSON object and exits with 0 (passes), 1 (problems) or 2 (bad input).
+Every command answers with one JSON object and exits with 0 (passes), 1 (problems) or 2 (bad input);
+a command that does not exist gets the usual help text.
 
 ## State
 

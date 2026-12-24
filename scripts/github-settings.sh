@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Apply the repository settings this project expects (docs/FOUNDATIONS.md, "Repository").
+# Apply the repository settings this project expects (docs/FOUNDATIONS.md, "What checks what").
 # Run once by a repository admin, with the GitHub CLI signed in:  sh scripts/github-settings.sh
 # Safe to run again: every call sets a value or replaces the ruleset of the same name.
 # Lists and nested values go as JSON on stdin: older gh releases (2.4, still packaged by Ubuntu

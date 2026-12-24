@@ -42,7 +42,9 @@ exception: it proves the voice once, and later edits belong to the full reading.
 | Surface | Threat | Defence |
 |---|---|---|
 | Files of a work, notes, answers of a model | Broken or hostile JSON, paths that leave the folder | Checked at the edge, ids by pattern, size limits; bad input is exit 2 |
-| `--command` | Text of the work run as a command | The person's words split into arguments with no shell; the text goes on stdin; empty working folder |
+| Links in a downloaded work | Reading or writing a file outside it | Scenes and the folders written to must be real, and each file is written under a new name and moved into place |
+| Text of a work in what a hook tells the agent | Instructions hidden in it | One short line for each problem, marked as text. A model can still obey it: do not open a stranger's work with an agent that may do harm |
+| `--command` | Text of the work run as a command | The person's words split into arguments with no shell; the text goes on stdin; an empty working folder, and no variable that names the work |
 | Hooks | Locking the person out of their agent | They act only inside a folder with `work.json`; a hook that fails allows, except for prose in a work that cannot be read |
 | `.micerv/` | A model writing its own approval | File tools and shell commands that touch it are refused. This stops a model that takes a shortcut, not one that attacks ([D4](debt.md)) |
 | Network | The text leaving the computer | The command opens no connection. The agent and `--command` send the text to their own provider |
