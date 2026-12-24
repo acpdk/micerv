@@ -9,13 +9,14 @@ MAX_TENSION = 100
 MAX_ITEMS = 200  # in one list of a note
 CONFLICT_VERDICTS = ("error", "change", "same")
 QUESTION_VERDICTS = ("forgotten", "deliberate")
-NOTE_LISTS = ("facts", "opens", "closes", "contradictions")
+NOTE_LISTS = ("facts", "opens", "closes", "contradictions", "foreign")
 PLAIN_KEYS = ("scene", "tension", "keep_reading")
 OBJECT_FIELDS = {"weakest": ("quote", "why"), "ending": ("earned", "why", "quote")}
 LIST_FIELDS = {
     "facts": ("subject", "attribute", "value", "quote"), "opens": ("id", "question", "quote"),
     "closes": ("id", "quote"), "conflicts": ("id", "verdict", "why"),
     "open_questions": ("id", "verdict", "why"),
+    "foreign": ("quote", "why", "native"),
     "contradictions": ("what", "scene", "quote", "scene_before", "quote_before"),
 }
 NO_QUOTE = f"is not in the text word for word (at least {MIN_QUOTE_CHARS} characters)"
@@ -84,6 +85,10 @@ def scene_note_problems(note: dict, scene: str, read: dict[str, str],
         if not is_filled(closed.get("id")) or closed["id"] not in open_questions | new:
             problems.append(f"closes '{closed.get('id')}', which is not an open question")
         problems += _quote_problem(f"closes '{closed.get('id')}'", closed.get("quote"), scene, read)
+    for index, passage in enumerate(note["foreign"], 1):
+        problems += [f"foreign {index}: '{f}' is empty" for f in ("why", "native")
+                     if not is_filled(passage.get(f))]
+        problems += _quote_problem(f"foreign {index}", passage.get("quote"), scene, read)
     problems += contradiction_problems(note["contradictions"], read)
     return problems + _reaction_problems(note, scene, read)
 

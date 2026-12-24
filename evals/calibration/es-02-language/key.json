@@ -1,0 +1,41 @@
+{
+  "about": "Six phrases that nobody in a building in Madrid would write, planted in clean/ to make planted/. Read it with --language es-ES. Never show this file to a reader.",
+  "planted": [
+    {
+      "id": "address",
+      "kind": "foreign",
+      "scene": "01-la-comunidad",
+      "quote": "Eso no lo puedo poner en el acta, güey."
+    },
+    {
+      "id": "sense",
+      "kind": "foreign",
+      "scene": "01-la-comunidad",
+      "quote": "—Eso no hace ningún sentido. ¿No paga o no puede? —preguntó Merche."
+    },
+    {
+      "id": "eyes",
+      "kind": "foreign",
+      "scene": "02-el-tercero",
+      "quote": "La presidenta rodó sus ojos y luego"
+    },
+    {
+      "id": "you-plural",
+      "kind": "foreign",
+      "scene": "02-el-tercero",
+      "quote": "—Pasen ustedes, que se me pega —dijo"
+    },
+    {
+      "id": "idiom",
+      "kind": "foreign",
+      "scene": "03-el-acta",
+      "quote": "Había un elefante en la habitación y nadie dijo nada."
+    },
+    {
+      "id": "dialogue",
+      "kind": "foreign",
+      "scene": "03-el-acta",
+      "quote": "“¿Votos en contra?”, ella dijo."
+    }
+  ]
+}

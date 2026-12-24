@@ -273,6 +273,22 @@ def test_only_finished_readings_of_the_same_kind_count(text):
         problems_of(text, first_note())
 
 
+def test_what_nobody_there_would_say_is_a_problem_with_its_quote(text):
+    passage = {"quote": "una llave de cobre", "why": "Copied from English.", "native": "la llave"}
+    [problem] = problems_of(text, first_note(foreign=[passage]), second_note(), final_note())
+    assert "una llave de cobre" in problem and "There: la llave" in problem
+    for changes in ({"quote": BAD_QUOTE}, {"native": ""}, {"why": None}):
+        with pytest.raises(BadInput):
+            read_all(text, first_note(foreign=[{**passage, **changes}]))
+
+
+def test_the_reader_is_told_the_language_and_its_place(text):
+    reading = session.start(text, text / "text", "tester", False, "es-MX")["id"]
+    assert session.next_step(text, reading)["language"] == "es-MX"
+    with pytest.raises(BadInput, match="tag"):
+        session.start(text, text / "text", "tester", False, "Spanish")
+
+
 def test_a_finished_reading_takes_no_more_notes(text):
     reading = read_all(text, first_note(), second_note(), final_note())
     with pytest.raises(BadInput, match="finished"):

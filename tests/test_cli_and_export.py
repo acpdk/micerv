@@ -193,6 +193,31 @@ def test_the_epub_is_valid_xml_with_the_text_escaped(tmp_path):
     assert page.count("<hr/>") == 2
 
 
+def test_the_reader_of_a_work_knows_its_place(work, monkeypatch, capsys):
+    monkeypatch.chdir(work)
+    write_scenes(work, SCENES)
+    run(capsys, "read", "start")
+    assert run(capsys, "read", "next", "r001")[1]["data"]["language"] == \
+        "es-ES: a village in Cuenca, today"
+
+
+def test_prose_is_not_checked_without_a_language(work, monkeypatch, capsys):
+    monkeypatch.chdir(work)
+    write_scenes(work, SCENES)
+    assert run(capsys, "check", "prose")[0] == 0
+    write_json(work / "work.json", {**valid_brief(), "language": None})
+    assert "brief comes first" in run(capsys, "check", "prose")[1]["summary"]
+    assert run(capsys, "check", "soul")[0] == 1
+
+
+def test_a_book_in_arabic_goes_from_right_to_left(tmp_path):
+    work = {**valid_brief(), "language": "ar-EG"}
+    [_, epub] = build(tmp_path, work, {"01-a": "قالت: صباح الخير"})
+    with zipfile.ZipFile(tmp_path / epub) as book:
+        assert b'dir="rtl"' in book.read("text.xhtml")
+        assert b'page-progression-direction="rtl"' in book.read("book.opf")
+
+
 def test_a_draft_export_says_so(work, monkeypatch, capsys):
     monkeypatch.chdir(work)
     assert "at least one scene" in run(capsys, "export", "--draft")[1]["summary"]

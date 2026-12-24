@@ -7,7 +7,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from micerv import export, guardian, prose
+from micerv import design, export, guardian, prose
 from micerv.envelope import (
     EXIT_BAD_INPUT,
     EXIT_OK,
@@ -32,7 +32,8 @@ from micerv.work import (
 )
 
 BLANK_WORK = {
-    "format": 1, "kind": "short-story", "language": "es", "mode": "one-shot",
+    "format": 1, "kind": "short-story", "mode": "one-shot",
+    "language": "<tag with its place, like es-MX>",
     "title": "<working title>", "author": "", "audience": "<who reads it>", "target_words": 3000,
     "soul": {"seed": "<something true of the person, in their words>",
              "emotion": "<what the reader feels at the end>",
@@ -72,19 +73,33 @@ def run_check(args: argparse.Namespace) -> Envelope:
     if args.what == "prose":
         if not work.scenes:
             raise BadInput(f"There are no scenes in {TEXT_DIR}/.")
-        allowed = work.soul.get("allowed_cliches")
-        return checked("Prose", prose.cliche_problems(
-            work.scenes, set(allowed) if isinstance(allowed, dict) else set()),
-            warnings=prose.habit_warnings("\n\n".join(work.scenes.values())))
+        if problems := stages.check_brief(work):
+            raise BadInput("The brief comes first: it says the language.", problems)
+        return checked("Prose", prose.phrase_problems(work.scenes, work.brief["language"],
+                                                      work.soul),
+                       warnings=prose.warnings(work.scenes, work.brief["language"], work.soul))
     check = {"brief": stages.check_brief, "soul": stages.check_soul,
              "outline": stages.check_outline}[args.what]
     return checked(args.what.capitalize(), check(work))
 
 
+def _work_language(root: Path) -> tuple[str | None, str | None]:
+    """The tag, and the place and people that soul.json says."""
+    if not (root / WORK_FILE).is_file():
+        return None, None
+    work = stages.load(root)
+    if stages.check_brief(work):
+        return None, None
+    variety = design.mapping(work.soul.get("language")).get("variety")
+    return work.brief["language"], variety if design.is_filled(variety) else None
+
+
 def run_read_start(args: argparse.Namespace) -> Envelope:
     root = state_root()
+    language, variety = (args.language, None) if args.language or args.text \
+        else _work_language(root)
     data = session.start(root, Path(args.text) if args.text else root / TEXT_DIR, args.reader,
-                         args.trial)
+                         args.trial, language, variety)
     return Envelope(True, f"Reading {data['id']} is open: {len(data['scenes'])} scene(s).", data,
                     next=f"micerv read next {data['id']}")
 
@@ -212,6 +227,7 @@ def build_parser() -> argparse.ArgumentParser:
     start = add(read, "start", run_read_start, "open a reading of the text as it is now")
     start.add_argument("--reader", default="reader", help="who reads, for the record")
     start.add_argument("--text", help="folder of scenes, default the work's text/")
+    start.add_argument("--language", help="its tag, like es-MX; default the work's")
     start.add_argument("--trial", action="store_true", help="read only the first scene")
     add(read, "next", run_read_next, "what the reader reads now", "id")
     add(read, "note", run_read_note, "save the reader's note (JSON on stdin)", "id")

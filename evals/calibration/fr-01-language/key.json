@@ -1,0 +1,41 @@
+{
+  "about": "Six phrases that nobody in a garage in France would write, planted in clean/ to make planted/. Read it with --language fr-FR. Never show this file to a reader.",
+  "planted": [
+    {
+      "id": "street",
+      "kind": "foreign",
+      "scene": "01-le-garage",
+      "quote": "Elle pointa à la rue. La voiture"
+    },
+    {
+      "id": "watch",
+      "kind": "foreign",
+      "scene": "01-le-garage",
+      "quote": "Karim prit un regard à sa montre, puis au géranium."
+    },
+    {
+      "id": "quebec",
+      "kind": "foreign",
+      "scene": "02-le-bruit",
+      "quote": "— Mon chum, lui, il le dit, pis tout le monde icitte."
+    },
+    {
+      "id": "eyes",
+      "kind": "foreign",
+      "scene": "02-le-bruit",
+      "quote": "roula ses yeux et sortit"
+    },
+    {
+      "id": "sense",
+      "kind": "foreign",
+      "scene": "03-a-gauche",
+      "quote": "— Non. Ça ne fait pas de sens, je sais."
+    },
+    {
+      "id": "address",
+      "kind": "foreign",
+      "scene": "03-a-gauche",
+      "quote": "— Il est revenu, ton bruit ? demanda Karim."
+    }
+  ]
+}

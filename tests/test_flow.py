@@ -1,7 +1,8 @@
 import json
+import time
 
 import pytest
-from conftest import valid_brief, valid_outline, write_json, write_scenes
+from conftest import valid_brief, valid_outline, valid_soul, write_json, write_scenes
 
 from micerv.cli import main
 from micerv.envelope import BadInput
@@ -20,7 +21,8 @@ def full_text(sentence: str) -> str:
 
 def note(scene, text, **changes):
     return {"scene": scene, "facts": [], "opens": [], "closes": [], "contradictions": [],
-            "tension": 60, "keep_reading": True, "weakest": {"quote": text[:30], "why": "x"},
+            "foreign": [], "tension": 60, "keep_reading": True,
+            "weakest": {"quote": text[:30], "why": "x"},
             **changes}
 
 
@@ -103,6 +105,22 @@ def test_a_scene_far_from_its_length_fails(work):
     write_scenes(work, {"01-the-key": full_text(OPENING) * 2})
     _, problems = stages.evaluate(stages.load(work))
     assert "the outline says 500" in problems[0]
+
+
+def test_a_phrase_the_work_calls_foreign_holds_the_stage(work):
+    text = full_text(OPENING) + "Marta rodó los ojos 3."
+    write_scenes(work, {"01-the-key": text})
+    assert any("not said here" in p for p in stages.evaluate(stages.load(work))[1])
+
+
+def test_a_huge_scene_does_not_stall_the_hook(work):
+    soul = valid_soul()
+    soul["language"]["foreign"] = [{"say": "a " * 48 + str(n), "instead": "x"} for n in range(50)]
+    write_json(work / "docs/soul.json", soul)
+    write_scenes(work, {"01-the-key": "a " * 2_000_000})
+    started = time.monotonic()
+    assert "the outline says 500" in stop(work)
+    assert time.monotonic() - started < 20
 
 
 def verdict(**changes):

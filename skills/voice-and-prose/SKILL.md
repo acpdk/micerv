@@ -1,10 +1,10 @@
 ---
 name: voice-and-prose
 description: >
-  Writes and repairs sentences in Spanish or English so they sound like one person and not like a
+  Writes and repairs sentences in any language so they sound like one person and not like a
   model: concrete detail, uneven rhythm, no vetoed phrases, no stated feelings, no "not X but Y".
   Use for "it sounds like AI", "suena a IA", "polish the prose", or a warning of `micerv check
-  prose`. Not for what characters say (use dialogue) or what happens (use story-structure).
+  prose`. Not for what sounds translated (use native-language), what characters say (use dialogue) or what happens (use story-structure).
 ---
 
 # Voice and prose
@@ -20,16 +20,15 @@ gives a way out of each. The outcome is text that keeps the voice rules of `docs
 
 ## Workflow
 
-1. Read the `voice` of `docs/soul.json` and the two scenes before this one.
+1. Read the `voice` and the `language` of `docs/soul.json` and the two scenes before this one.
 2. Write what is there: the thing, its use, its damage, who left it so. One exact detail beats
    three good ones.
 3. Cut what the reader already knows: the sentence that explains the image, the last sentence of
    the paragraph, the feeling after the gesture.
 4. Break the rhythm on purpose: a long sentence that carries an action to its end, then a short
    one. No two paragraphs in a row with the same shape.
-5. In Spanish: dialogue with the raya (—) and its punctuation; no gerund for a later action; the
-   possessive only when needed ("metió la mano en el bolsillo"); the past tenses do different work;
-   the words of the place, not neutral ones. Do not write English in Spanish words.
+5. Write from inside the language: its own order, its past tenses, its way of leaving things out. If
+   a sentence could be translated word for word into English, look at it again.
 6. `micerv check prose`. A vetoed phrase is a problem. A warning is a habit to look at: decide,
    do not obey.
 

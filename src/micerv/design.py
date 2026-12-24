@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
-from micerv.prose import cliche_ids
+from micerv.language import cliche_ids, pack, tag_problem
+from micerv.prose import DIALOGUE_MARKS, MAX_OWN_PHRASE_CHARS, MAX_OWN_PHRASES, NO_MARKS
 from micerv.quotes import normalise
 from micerv.work import SCENE_ID
 
 KIND_WORDS = {"short-story": (1_000, 15_000)}
 MODES = ("one-shot", "guided")
-LANGUAGES = ("es", "en")  # the languages of data/cliches.json
 SOUL_DECISIONS = ("premise", "narrator", "ending", "title")
 OBVIOUS_OPTIONS = 5
 VOICE_RULES = 3
+LANGUAGE_FIELDS = ("variety", "address", "telling")
+MIN_SLANG = 3
+MIN_FOREIGN, MIN_FOREIGN_WITHOUT_PACK = 5, 10
 CHARACTER_FIELDS = ("name", "want", "habit", "avoids", "voice")
 TOTAL_WORDS_TOLERANCE = 0.2
 
@@ -48,9 +51,11 @@ def check_brief(work: dict) -> list[str]:
     problems = missing_fields(work, ("title", "audience"), "work.json")
     problems += missing_fields(mapping(work.get("soul")), ("seed", "emotion", "odd_rule"),
                                "work.json soul")
-    for name, allowed in (("kind", tuple(KIND_WORDS)), ("mode", MODES), ("language", LANGUAGES)):
+    for name, allowed in (("kind", tuple(KIND_WORDS)), ("mode", MODES)):
         if work.get(name) not in allowed:
             problems.append(f"work.json: '{name}' must be one of {', '.join(allowed)}")
+    if problem := tag_problem(work.get("language")):
+        problems.append(f"work.json: {problem}")
     low, high = KIND_WORDS.get(str(work.get("kind")), KIND_WORDS["short-story"])
     words = work.get("target_words")
     if not is_whole(words) or not low <= words <= high:
@@ -58,11 +63,12 @@ def check_brief(work: dict) -> list[str]:
     return problems
 
 
-def check_soul(soul: dict) -> list[str]:
+def check_soul(soul: dict, language: str) -> list[str]:
     problems = list_problems(soul, ("decisions", "characters"), "soul: ")
     if problems:
         return problems
     problems = _decision_problems(objects(soul.get("decisions")))
+    problems += _language_problems(mapping(soul.get("language")), language)
     voice = mapping(soul.get("voice"))
     problems += missing_fields(voice, ("narrator", "tense"), "soul voice")
     rules = voice.get("rules")
@@ -79,6 +85,35 @@ def check_soul(soul: dict) -> list[str]:
     for cliche, reason in mapping(allowed).items():
         if cliche not in known or not is_filled(reason):
             problems.append(f"soul allowed_cliches: '{cliche}' needs a known id and a reason")
+    return problems
+
+
+def _language_problems(profile: dict, tag: str) -> list[str]:
+    """How this place tells and talks, decided before the first sentence."""
+    where = "soul language"
+    problems = missing_fields(profile, LANGUAGE_FIELDS, where)
+    problems += list_problems(profile, ("slang", "foreign"), f"{where}: ")
+    marks = profile.get("dialogue")
+    if marks != NO_MARKS and not (isinstance(marks, str) and marks and
+                                  set(marks) <= set(DIALOGUE_MARKS)):
+        problems.append(f"{where}: 'dialogue' holds the marks that open speech ({DIALOGUE_MARKS}) "
+                        f"or '{NO_MARKS}'")
+    slang, foreign = objects(profile.get("slang")), objects(profile.get("foreign"))
+    for index, item in enumerate(slang, 1):
+        problems += missing_fields(item, ("say", "means", "who"), f"{where}, slang {index}")
+    for index, item in enumerate(foreign, 1):
+        problems += missing_fields(item, ("say", "instead"), f"{where}, foreign {index}")
+    if len(foreign) > MAX_OWN_PHRASES or any(len(str(i.get("say"))) > MAX_OWN_PHRASE_CHARS
+                                             for i in foreign):
+        problems.append(f"{where}: 'foreign' holds at most {MAX_OWN_PHRASES} phrases of at most "
+                        f"{MAX_OWN_PHRASE_CHARS} characters")
+    if len(slang) < MIN_SLANG:
+        problems.append(f"{where}: 'slang' needs {MIN_SLANG} expressions of that place, age and "
+                        "class")
+    needed = MIN_FOREIGN if pack(tag) else MIN_FOREIGN_WITHOUT_PACK
+    if len({normalise(str(i.get("say"))) for i in foreign}) < needed:
+        problems.append(f"{where}: 'foreign' needs {needed} phrases that a translation would use "
+                        "and nobody there says")
     return problems
 
 

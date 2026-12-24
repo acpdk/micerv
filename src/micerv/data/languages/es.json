@@ -1,0 +1,138 @@
+{
+  "cliches": {
+    "ai-default-names": "\\b(?:Elara|Kael|Kaelen|Lyra|Zephyr|Seraphina|Thorne|Eldoria|Aetheria|Elysia|Aldric|Lysandra|Valoria|Elarion|Sylvara)\\b",
+    "tapestry-prose": "\\btapiz de (?:estrellas|recuerdos|emociones|colores|sonidos|historias)\\b|\\b(?:un )?testimonio (?:mudo|silencioso) de\\b|\\bsusurros del (?:pasado|viento|tiempo)\\b|\\bet[ée]re[oa]s?\\b",
+    "solid-silence": "\\bel silencio (?:se hizo|era) (?:espeso|denso|ensordecedor|absoluto|sepulcral)\\b|\\bsilencio (?:ensordecedor|sepulcral)\\b",
+    "held-breath": "\\bcontuvo (?:el aliento|la respiraci[óo]n)\\b|\\baliento que no sab[íi]a que (?:estaba )?conten[íi]a\\b",
+    "shiver-down-spine": "\\bescalofr[íi]o (?:le |me )?recorri[óo]\\b",
+    "pounding-heart": "\\bel coraz[óo]n (?:le |me )?(?:lat[íi]a|palpitaba) (?:con fuerza|desbocado|a mil)\\b",
+    "time-stopped": "\\bel tiempo (?:pareci[óo] |parec[íi]a )?(?:detenerse|se detuvo|se congel[óo])\\b",
+    "generic-opening": "\\ben un mundo (?:donde|en el que)\\b|\\bera una noche (?:oscura|fr[íi]a|lluviosa)\\b|\\bcuenta la leyenda\\b",
+    "all-a-dream": "\\btodo (?:hab[íi]a sido|fue|era) un sue[ñn]o\\b",
+    "chosen-one": "\\b(?:el elegido|la elegida) (?:de la profec[íi]a|por el destino)\\b",
+    "nothing-the-same": "\\b(?:ya )?nada (?:volver[íi]a|volvi[óo]) a ser (?:lo mismo|igual|como antes)\\b",
+    "life-lesson-ending": "\\b(?:comprendi[óo]|entendi[óo]|supo) (?:entonces )?que (?:la vida|el amor|a veces)\\b",
+    "as-you-know": "\\bcomo (?:ya |bien )?sabes\\b|\\bcomo ambos sabemos\\b",
+    "stated-feeling": "\\bsinti[óo] (?:una? )?(?:profund[oa]|inmens[oa]|gran|extra[ñn][oa]|repentin[oa]) (?:tristeza|miedo|alegr[íi]a|alivio|soledad|paz|rabia|culpa|nostalgia)\\b"
+  },
+  "habits": [
+    {
+      "name": "not X but Y",
+      "pattern": "\\bno (?:era|es|fue)\\b[^.;:?!\\n]{1,60}[,;.] ?(?:sino|era|es|fue)\\b",
+      "per_1000_words": 1.5
+    },
+    {
+      "name": "as if",
+      "pattern": "\\bcomo si\\b",
+      "per_1000_words": 4
+    },
+    {
+      "name": "lists of three",
+      "pattern": "\\b\\w+, \\w+ (?:y|e) \\w+\\b",
+      "per_1000_words": 5
+    },
+    {
+      "name": "adverbs in -mente",
+      "pattern": "\\b\\w{3,}mente\\b",
+      "per_1000_words": 12
+    }
+  ],
+  "calques": [
+    {
+      "pattern": "\\btom(?:ó|a|aba|ar) lugar\\b",
+      "instead": "ocurrir, pasar"
+    },
+    {
+      "pattern": "\\bhac(?:e|en|ía|er) (?:ningún |mucho |todo el )?sentido\\b",
+      "instead": "tener sentido",
+      "except": [
+        "CL",
+        "US",
+        "PR"
+      ]
+    },
+    {
+      "pattern": "\\brod(?:ó|aba) (?:los|sus) ojos\\b",
+      "instead": "puso los ojos en blanco"
+    },
+    {
+      "pattern": "\\btomó (?:una|un) (?:profunda |hondo )?respir(?:ación|o)\\b",
+      "instead": "respiró hondo"
+    },
+    {
+      "pattern": "\\bsacudió su cabeza\\b",
+      "instead": "negó con la cabeza"
+    },
+    {
+      "pattern": "\\bdejó salir un suspiro\\b",
+      "instead": "suspiró"
+    },
+    {
+      "pattern": "\\bse encontró a sí mism[oa] \\w+ndo\\b",
+      "instead": "el verbo solo"
+    },
+    {
+      "pattern": "\\bcoraz[óo]n (?:se )?saltó un latido\\b",
+      "instead": "lo que hizo el cuerpo"
+    }
+  ],
+  "varieties": [
+    {
+      "words": "\\b(?:vosotr[oa]s|vuestr[oa]s?|(?!(?:diec|veint)is[ée]is)\\w+[áé]is)\\b",
+      "only": [
+        "ES",
+        "GQ"
+      ]
+    },
+    {
+      "words": "\\b(?:vos|tenés|querés|podés|sabés)\\b",
+      "only": [
+        "AR",
+        "UY",
+        "PY",
+        "BO",
+        "CL",
+        "CO",
+        "VE",
+        "EC",
+        "CR",
+        "NI",
+        "SV",
+        "HN",
+        "GT",
+        "PA"
+      ]
+    },
+    {
+      "words": "\\b(?:ordenador(?:es)?|zumos?|gilipollas|patatas?|currar|curro)\\b",
+      "only": [
+        "ES",
+        "GQ"
+      ]
+    },
+    {
+      "words": "\\b(?:güey|órale|híjole|popotes?)\\b",
+      "only": [
+        "MX",
+        "US",
+        "GT",
+        "HN",
+        "SV"
+      ]
+    },
+    {
+      "words": "\\b(?:pib[ea]s?|bolud[oa]s?|laburos?|laburar)\\b",
+      "only": [
+        "AR",
+        "UY",
+        "PY"
+      ]
+    },
+    {
+      "words": "\\b(?:cachai|we[óo]n(?:es)?)\\b",
+      "only": [
+        "CL"
+      ]
+    }
+  ]
+}

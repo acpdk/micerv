@@ -29,6 +29,8 @@ fix. The outcome is a verdict saved with `micerv judge`, tied to the exact text.
    - Is every voice rule kept? Quote where it is not.
    - Could any scene move to another story without changes?
    - Does the last line leave the promised emotion, or name it?
+   - Was it written there? Look at what is told first and what goes unsaid, not only at the words.
+     A text that reads easily because it sounds translated is a `fix`.
    - Do two characters speak alike with the names covered?
 3. Decide. `accept` needs three different passages that only this work could hold. If you cannot find three,
    that is the finding. `fix` needs findings a writer can act on.

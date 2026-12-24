@@ -2,7 +2,9 @@
 
 MiCerv is a personal project built with LLMs. The most useful contributions test how well it works:
 
-- **Readings**: a calibration story in Spanish or English with planted errors, or the result of
+- **Your language**: review or write its file in `src/micerv/data/languages/`, or a calibration story
+  in the speech of your place. Native speakers are what this project lacks most.
+- **Readings**: a calibration story in any language with planted errors, or the result of
   another model on the ones that exist ([docs/calibration.md](docs/calibration.md)).
 - **Bug reports**, above all a finding the reader bot misses or invents, with the smallest text that
   shows it.

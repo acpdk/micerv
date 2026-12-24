@@ -2,16 +2,15 @@
 
 from __future__ import annotations
 
-import json
 import re
 import statistics
 import unicodedata
 from collections import Counter
-from functools import cache
-from importlib import resources
+from collections.abc import Iterable
 from itertools import islice
 
-from micerv.work import count_words
+from micerv import language
+from micerv.language import DENSE, UNSPACED, Phrase, comparable, count_words
 
 MIN_WORDS_FOR_RATES = 300
 MIN_SENTENCES_FOR_RHYTHM = 20
@@ -19,55 +18,102 @@ MIN_RHYTHM = 0.45  # standard deviation of the sentence length over its mean
 PHRASE_WORDS = 5
 MAX_PHRASE_REPEATS = 2
 MAX_HITS = 20  # of one phrase in one scene
-# (name, pattern, uses allowed per 1,000 words). Starting points, not measured: docs/debt.md D3.
-HABITS = (
-    ("not X but Y", r"\b(?:no (?:era|es|fue)|(?:was|is)n't|(?:was|is) not)\b[^.;:?!\n]{1,60}"
-                    r"[,;.] ?(?:sino|era|es|fue|it was|it is|but)\b", 1.5),
-    ("as if", r"\bcomo si\b|\bas if\b|\bas though\b", 4),
-    ("lists of three", r"\b\w+, \w+ (?:y|e|and) \w+\b", 5),
-    ("adverbs in -mente or -ly", r"\b\w{3,}(?:mente|ly)\b", 12),
-)
+NO_MARKS = "none"  # dialogue without marks is a choice of some authors
+MAX_OWN_PHRASES, MAX_OWN_PHRASE_CHARS = 50, 100
+DIALOGUE_MARKS = "—–―\"“”„‚«»‹›「『〝‘'"
+# Not the apostrophe of "'Twas" or "'s Avonds".
+DIALOGUE_LINE = re.compile(rf"^[ \t]*(?!'\w{{1,4}}\s)([{DIALOGUE_MARKS}])(?=\s*\S)", re.MULTILINE)
 
 
-@cache
-def cliches() -> tuple[tuple[str, re.Pattern[str], str], ...]:
-    raw = resources.files("micerv").joinpath("data/cliches.json").read_text(encoding="utf-8")
-    return tuple((c["id"], re.compile(c["pattern"].replace(" ", r"\s+"), re.IGNORECASE),
-                  c["instead"]) for c in json.loads(raw)["cliches"])
+def phrase_problems(scenes: dict[str, str], tag: str, soul: dict) -> list[str]:
+    """The vetoed phrases of the language and the ones this work calls foreign."""
+    allowed, known = soul.get("allowed_cliches"), language.pack(tag)
+    phrases = [p for p in (known.cliches if known else ())
+               if not isinstance(allowed, dict) or p.id not in allowed]
+    return _hits(scenes, [*phrases, *_own_phrases(soul)])
 
 
-def cliche_ids() -> set[str]:
-    return {cliche_id for cliche_id, _, _ in cliches()}
+def _own_phrases(soul: dict) -> Iterable[Phrase]:
+    profile = soul.get("language")
+    foreign = profile.get("foreign") if isinstance(profile, dict) else None
+    for item in foreign[:MAX_OWN_PHRASES] if isinstance(foreign, list) else []:
+        say = item.get("say") if isinstance(item, dict) else None
+        if isinstance(say, str) and say.strip() and len(say) <= MAX_OWN_PHRASE_CHARS:
+            yield Phrase("not said here", _literal(comparable(say)), str(item.get("instead")))
 
 
-def cliche_problems(scenes: dict[str, str], allowed: set[str]) -> list[str]:
-    """Line breaks, accents in two characters and curly apostrophes do not hide a phrase."""
-    problems = []
+def _literal(text: str) -> re.Pattern[str]:
+    source = r"\s+".join(map(re.escape, text.split()))
+    if not DENSE.search(text) and not any(script.search(text) for _, script in UNSPACED):
+        source = rf"(?<!\w){source}(?!\w)"
+    return re.compile(source, re.IGNORECASE)
+
+
+def _hits(scenes: dict[str, str], phrases: Iterable[Phrase]) -> list[str]:
+    phrases, problems = list(phrases), []
     for scene, written in scenes.items():
-        text = unicodedata.normalize("NFC", written).replace("’", "'")
-        for cliche_id, pattern, instead in cliches():
-            if cliche_id in allowed:
-                continue
+        text = comparable(written)
+        for phrase in phrases:
             problems += [f"{scene}, line {text.count(chr(10), 0, hit.start()) + 1}: "
-                         f"'{' '.join(hit.group(0).split())}' ({cliche_id}). Instead: {instead}"
-                         for hit in islice(pattern.finditer(text), MAX_HITS)]
+                         f"'{' '.join(hit.group(0).split())}' ({phrase.id}). "
+                         f"Instead: {phrase.instead}"
+                         for hit in islice(phrase.pattern.finditer(text), MAX_HITS)
+                         if not _is_cut(text, hit.end())]
     return problems
 
 
-def habit_warnings(text: str) -> list[str]:
-    words = count_words(text)
-    if words < MIN_WORDS_FOR_RATES:
+def _is_cut(text: str, end: int) -> bool:
+    """A vowel sign follows, as in Hindi or Tamil: the word goes on, and it is another one."""
+    return end < len(text) and unicodedata.category(text[end]).startswith("M")
+
+
+def warnings(scenes: dict[str, str], tag: str, soul: dict) -> list[str]:
+    known = language.pack(tag)
+    text = comparable("\n\n".join(scenes.values()))
+    found = [] if known else [
+        f"MiCerv has no list of phrases for '{tag}': only the ones of docs/soul.json are checked"]
+    if known:
+        calques = [c for c in known.calques if language.place(tag) not in c.native_in]
+        found += _hits(scenes, calques) + _other_places(text, tag, known)
+    found += _dialogue_warnings(scenes, soul)
+    if count_words(text) < MIN_WORDS_FOR_RATES:
+        return found
+    return found + _habits(text, known) + _rhythm_warnings(text) + _repeated_phrases(text)
+
+
+def _other_places(text: str, tag: str, known: language.Pack) -> list[str]:
+    here = language.place(tag)
+    found = []
+    for variety in known.varieties:
+        if not variety.is_foreign(here):
+            continue
+        if used := Counter(hit.group(0).lower() for hit in variety.words.finditer(text)):
+            sample = ", ".join(w for w, _ in used.most_common(5))
+            found.append(f"of another place, not of {tag}: {sample}")
+    return found
+
+
+def _dialogue_warnings(scenes: dict[str, str], soul: dict) -> list[str]:
+    profile = soul.get("language")
+    chosen = profile.get("dialogue") if isinstance(profile, dict) else None
+    if not isinstance(chosen, str):
         return []
-    warnings = []
-    for name, pattern, limit in HABITS:
-        rate = len(re.findall(pattern, text, re.IGNORECASE)) * 1000 / words
+    return [f"{scene}: {count} line(s) open with {mark}, and the dialogue of this work uses "
+            f"{chosen}" for scene, text in scenes.items()
+            for mark, count in Counter(DIALOGUE_LINE.findall(text)).items() if mark not in chosen]
+
+
+def _habits(text: str, known: language.Pack | None) -> list[str]:
+    total, found = count_words(text), []
+    for name, pattern, limit in known.habits if known else ():
+        rate = sum(1 for _ in pattern.finditer(text)) * 1000 / total
         if rate > limit:
-            warnings.append(f"'{name}': {rate:.1f} per 1,000 words (at most {limit})")
-    return warnings + _rhythm_warnings(text) + _repeated_phrases(text)
+            found.append(f"'{name}': {rate:.1f} per 1,000 words (at most {limit})")
+    return found
 
 
 def _rhythm_warnings(text: str) -> list[str]:
-    lengths = [n for n in map(count_words, re.split(r"[.!?…]+|\n{2,}", text)) if n]
+    lengths = [n for n in map(count_words, language.SENTENCE_END.split(text)) if n]
     if len(lengths) < MIN_SENTENCES_FOR_RHYTHM:
         return []
     rhythm = statistics.pstdev(lengths) / statistics.mean(lengths)
@@ -76,7 +122,7 @@ def _rhythm_warnings(text: str) -> list[str]:
 
 
 def _repeated_phrases(text: str) -> list[str]:
-    words = re.findall(r"\w+", text.casefold())
+    words = [w.strip(".,;:!?¡¿\"'«»“”()") for w in language.words(text.casefold())]
     phrases = Counter(" ".join(words[i:i + PHRASE_WORDS])
                       for i in range(len(words) - PHRASE_WORDS + 1))
     return [f"'{phrase}' appears {times} times" for phrase, times in phrases.most_common(5)

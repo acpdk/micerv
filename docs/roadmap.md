@@ -4,7 +4,8 @@ Each version closes when its exit criteria are met.
 
 ## 0.1: the reader bot and the enforced order (now)
 
-Short stories in Spanish or English: the stages, the reader, the duel, the guardian and the export.
+Short stories in any language, decided by place and not only by language: the stages, the reader,
+the duel, the guardian and the export.
 
 ## 0.2: a short story that people prefer
 
@@ -19,4 +20,16 @@ Short stories in Spanish or English: the stages, the reader, the duel, the guard
 - Articles: the reader bot checks claims against their sources in place of tension.
 - Novels: chapters, a search over the notes, and continuity across books (D11).
 - Scripts, in the Fountain format.
-- Other agents and languages (D5, D7).
+- Other agents (D7).
+
+## Languages, in every version
+
+The goal is every language spoken today, written as its own people write. The code takes any BCP 47
+tag already. A language is **supported** when it has a file in `src/micerv/data/languages/`, a
+calibration story with planted foreign phrases, and a native speaker who has reviewed both. None is
+yet: es, en, pt, fr, it and de have the first, es and fr the second.
+
+Next, by number of speakers and by difference from what exists: Chinese, Hindi, Arabic (by country),
+Bengali, Russian, Urdu, Indonesian, Japanese, Swahili and Turkish; and beside them the languages of
+the same countries as the Spanish ones, which models know worst: Quechua, Guarani, Nahuatl,
+Catalan, Basque and Galician. A native speaker who offers to help moves their language to the front.

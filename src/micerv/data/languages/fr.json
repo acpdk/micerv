@@ -1,0 +1,81 @@
+{
+  "cliches": {
+    "ai-default-names": "\\b(?:Elara|Kael|Kaelen|Lyra|Zephyr|Seraphina|Thorne|Eldoria|Aetheria|Elysia|Aldric|Lysandra|Valoria|Elarion|Sylvara)\\b",
+    "tapestry-prose": "\\btémoignage (?:muet|silencieux) de\\b|\\béthérée?s?\\b",
+    "solid-silence": "\\bsilence (?:assourdissant|de mort)\\b",
+    "held-breath": "\\bretint (?:son souffle|sa respiration)\\b",
+    "shiver-down-spine": "\\bfrisson (?:lui |me )?(?:parcourut|courut)\\b",
+    "pounding-heart": "\\bcœur battait (?:la chamade|à tout rompre)\\b",
+    "time-stopped": "\\ble temps (?:sembla |semblait )?(?:s'arrêter|s'arrêta|se figea)\\b",
+    "generic-opening": "\\bdans un monde où\\b|\\bc'était une nuit (?:sombre|froide|pluvieuse)\\b",
+    "all-a-dream": "\\bce n'était qu'un rêve\\b",
+    "chosen-one": "\\bl'élue? de la prophétie\\b",
+    "nothing-the-same": "\\brien ne (?:serait|sera) plus (?:jamais )?comme avant\\b",
+    "life-lesson-ending": "\\b(?:comprit|réalisa) que (?:la vie|l'amour|parfois)\\b",
+    "as-you-know": "\\bcomme tu (?:le )?sais\\b|\\bcomme vous (?:le )?savez\\b",
+    "stated-feeling": "\\b(?:ressentit|sentit) une? (?:profonde?|immense|soudaine?|étrange) (?:tristesse|peur|joie|soulagement|solitude|paix|colère|culpabilité)\\b"
+  },
+  "habits": [
+    {
+      "name": "not X but Y",
+      "pattern": "\\bce n'était pas\\b[^.;:?!\\n]{1,60}[,;.] ?(?:mais|c'était)\\b",
+      "per_1000_words": 1.5
+    },
+    {
+      "name": "as if",
+      "pattern": "\\bcomme si\\b",
+      "per_1000_words": 4
+    },
+    {
+      "name": "lists of three",
+      "pattern": "\\b\\w+, \\w+ et \\w+\\b",
+      "per_1000_words": 5
+    },
+    {
+      "name": "adverbs in -ment",
+      "pattern": "\\b\\w{4,}ément\\b|\\b\\w{3,}(?:euse|elle|able|ible)ment\\b",
+      "per_1000_words": 8
+    }
+  ],
+  "calques": [
+    {
+      "pattern": "\\broula (?:des|les|ses|ses deux) yeux\\b",
+      "instead": "leva les yeux au ciel"
+    },
+    {
+      "pattern": "\\bfai(?:t|sait|re) (?:pas )?d[eu] sens\\b",
+      "instead": "avoir du sens",
+      "except": [
+        "CA"
+      ]
+    },
+    {
+      "pattern": "\\bsecoua sa tête\\b",
+      "instead": "secoua la tête"
+    }
+  ],
+  "varieties": [
+    {
+      "words": "\\b(?:septante|nonante)\\b",
+      "only": [
+        "BE",
+        "CH",
+        "CD",
+        "RW",
+        "BI"
+      ]
+    },
+    {
+      "words": "\\bhuitante\\b",
+      "only": [
+        "CH"
+      ]
+    },
+    {
+      "words": "\\b(?:magasiner|tabarnak|icitte)\\b",
+      "only": [
+        "CA"
+      ]
+    }
+  ]
+}

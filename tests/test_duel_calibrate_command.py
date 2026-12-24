@@ -77,6 +77,13 @@ def test_calibration_counts_found_missed_and_invented(text):
         "planted": 2, "found": ["age"], "missed": ["lost"], "false_alarms": ["invented"]}
 
 
+def test_calibration_counts_foreign_phrases(text):
+    reading = finished_reading(text, [])
+    reading["notes"][0]["foreign"] = [{"quote": "una llave de cobre", "why": "x", "native": "y"}]
+    key = {"planted": [{"id": "key", "scene": "01-the-key", "quote": "una llave de cobre"}]}
+    assert calibrate.score(reading, key, SCENES)["found"] == ["key"]
+
+
 def test_calibration_refuses_a_wrong_key_and_an_open_reading(text):
     reading = finished_reading(text, [])
     lost = {"planted": [{"id": "x", "scene": "01-the-key", "quote": "esto no está escrito"}]}

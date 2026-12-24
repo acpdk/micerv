@@ -2,8 +2,8 @@
 name: reader-bot
 description: >
   Has a fresh reader read a text scene by scene, without the plan, and proves what it finds: facts
-  that contradict each other, questions the text forgets, where it would stop reading, flat tension
-  and an ending that is not earned, each with exact quotes that a program checks. Also compares two
+  that contradict each other, phrases that nobody from that place would say, questions the text
+  forgets, where it would stop reading, flat tension and an ending that is not earned, each with exact quotes that a program checks. Also compares two
   versions blind and measures the reader with planted errors. Use for "read it", "does it hold
   together?", "which version is better?". Not for soul and clichés (use soul-guardian).
 ---
@@ -23,7 +23,7 @@ the text word for word, and `micerv` refuses the rest.
 ## Workflow
 
 1. `micerv read start --reader <who>` (`--trial` for the first scene, `--text FOLDER` for a text
-   that is not a work). It prints the reading's id.
+   that is not a work, with `--language es-MX`). It prints the reading's id.
 2. Give the reading to a **new** agent, `micerv-reader`, with the id and nothing else. Not the
    outline, not the changes, not your doubts. With a command-line model instead:
    `micerv read run <id> --command "<command>"`; the command gets each step on stdin, in an empty

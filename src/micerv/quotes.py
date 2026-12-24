@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 import unicodedata
 
+from micerv.language import quote_length
+
 MIN_QUOTE_CHARS = 12  # shorter quotes match almost any text
 SAME_CHARACTER = str.maketrans({
     "“": '"', "”": '"', "«": '"', "»": '"', "„": '"', "‘": "'", "’": "'",
@@ -23,7 +25,7 @@ def find(quote: object, text: str) -> tuple[int, int] | None:
     if not isinstance(quote, str):
         return None
     wanted = normalise(quote)
-    if len(wanted) < MIN_QUOTE_CHARS:
+    if quote_length(wanted) < MIN_QUOTE_CHARS:
         return None
     start = normalise(text).find(wanted)
     return None if start < 0 else (start, start + len(wanted))
