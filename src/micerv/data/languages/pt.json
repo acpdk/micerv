@@ -1,7 +1,7 @@
 {
   "cliches": {
     "ai-default-names": "\\b(?:Elara|Kael|Kaelen|Lyra|Zephyr|Seraphina|Thorne|Eldoria|Aetheria|Elysia|Aldric|Lysandra|Valoria|Elarion|Sylvara)\\b",
-    "tapestry-prose": "\\btestemunho (?:mudo|silencioso) de\\b|\\bsussurros de\\b|\\betére[oa]s?\\b",
+    "tapestry-prose": "\\btestemunho (?:mudo|silencioso) de\\b|\\betére[oa]s?\\b",
     "solid-silence": "\\bsilêncio (?:ensurdecedor|sepulcral)\\b",
     "held-breath": "\\b(?:prendeu a respiração|conteve (?:a respiração|o fôlego)|susteve a respiração)\\b",
     "shiver-down-spine": "\\barrepio (?:lhe |me )?(?:percorreu|subiu|desceu)\\b",
@@ -9,10 +9,10 @@
     "time-stopped": "\\bo tempo (?:pareceu |parecia )?(?:parar|parou)\\b",
     "generic-opening": "\\b(?:num|em um) mundo (?:onde|em que)\\b|\\bera uma noite (?:escura|fria|chuvosa)\\b",
     "all-a-dream": "\\btudo (?:tinha sido|fora|não passava? de|não passara de) um sonho\\b",
-    "chosen-one": "\\bo escolhido\\b|\\ba escolhida\\b",
+    "chosen-one": "\\b(?:o escolhido|a escolhida) (?:da profecia|pelo destino)\\b",
     "nothing-the-same": "\\bnada (?:mais )?(?:seria|voltaria a ser) (?:como antes|o mesmo|igual)\\b",
     "life-lesson-ending": "\\b(?:percebeu|compreendeu|entendeu) que (?:a vida|o amor|às vezes)\\b",
-    "as-you-know": "\\bcomo (?:você|tu) (?:bem |já )?sabes?\\b",
+    "as-you-know": "\\bcomo (?:você |tu )?(?:bem|já) sabes?\\b|\\bcomo (?:você |tu )?sabes?,",
     "stated-feeling": "\\bsentiu uma? (?:profund[oa]|imens[oa]|súbit[oa]|estranh[oa]) (?:tristeza|medo|alegria|alívio|solidão|paz|raiva|culpa)\\b"
   },
   "habits": [
@@ -43,23 +43,19 @@
       "instead": "revirou os olhos"
     },
     {
-      "pattern": "\\btom(?:ou|ava|ar) lugar\\b",
-      "instead": "acontecer"
-    },
-    {
       "pattern": "\\btomou uma (?:profunda )?respiração\\b",
       "instead": "respirou fundo"
     }
   ],
   "varieties": [
     {
-      "words": "\\b(?:ônibus|tre(?:m|ns)|geladeiras?|celular(?:es)?|xícaras?)\\b",
+      "words": "\\b(?:ônibus|geladeiras?)\\b",
       "only": [
         "BR"
       ]
     },
     {
-      "words": "\\b(?:autocarros?|comboios?|frigoríficos?|telemóve(?:l|is)|pequeno-almoço|casa de banho)\\b",
+      "words": "\\b(?:autocarros?|telemóve(?:l|is)|pequeno-almoço|casa de banho)\\b",
       "only": [
         "PT",
         "AO",
@@ -67,7 +63,8 @@
         "CV",
         "GW",
         "ST",
-        "TL"
+        "TL",
+        "MO"
       ]
     }
   ]

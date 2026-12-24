@@ -11,8 +11,6 @@ from pathlib import Path
 tool = ["uv", "run", "--isolated", "--no-project", "--with", str(wheel), "micerv"]
 with tempfile.TemporaryDirectory() as folder:
     subprocess.run([*tool, "init"], cwd=folder, check=True)
-    # Reads the cliché list, which is package data.
-    scene = Path(folder) / "text/01-one.md"
-    scene.parent.mkdir()
-    scene.write_text("Nada.", encoding="utf-8")
-    subprocess.run([*tool, "check", "prose"], cwd=folder, check=True)
+    # The lists by language are package data.
+    check = "from micerv.language import known_languages, pack; assert pack('es-ES')"
+    subprocess.run([*tool[:-1], "python", "-c", check], cwd=folder, check=True)

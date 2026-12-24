@@ -28,7 +28,8 @@ A revision that nobody compares can make a text worse with every pass. The outco
 4. Boredom and an unearned ending are rarely where they are felt. Look one or two scenes before:
    a turn that does not turn, a question closed too soon, a thing never planted.
 5. "Not said like this there": say the whole sentence again as someone of that place would, not
-   only the word (`native-language`). If you doubt the finding, look it up or ask the person.
+   only the word (`native-language`). If you doubt the finding, look it up. If it is wrong, leave
+   the text and say so in your last line: two more readers decide.
 6. Change the least that removes the cause. Do not touch the passages that the guardian called
    strongest or that the person likes.
 7. When you rewrote a scene for its quality, ask for a duel between the versions (`reader-bot`).

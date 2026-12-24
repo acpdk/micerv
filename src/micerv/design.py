@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from micerv.language import cliche_ids, pack, tag_problem
-from micerv.prose import DIALOGUE_MARKS, NO_MARKS
+from micerv.prose import DIALOGUE_MARKS, MAX_OWN_PHRASE_CHARS, MAX_OWN_PHRASES, NO_MARKS
 from micerv.quotes import normalise
 from micerv.work import SCENE_ID
 
@@ -103,6 +103,10 @@ def _language_problems(profile: dict, tag: str) -> list[str]:
         problems += missing_fields(item, ("say", "means", "who"), f"{where}, slang {index}")
     for index, item in enumerate(foreign, 1):
         problems += missing_fields(item, ("say", "instead"), f"{where}, foreign {index}")
+    if len(foreign) > MAX_OWN_PHRASES or any(len(str(i.get("say"))) > MAX_OWN_PHRASE_CHARS
+                                             for i in foreign):
+        problems.append(f"{where}: 'foreign' holds at most {MAX_OWN_PHRASES} phrases of at most "
+                        f"{MAX_OWN_PHRASE_CHARS} characters")
     if len(slang) < MIN_SLANG:
         problems.append(f"{where}: 'slang' needs {MIN_SLANG} expressions of that place, age and "
                         "class")

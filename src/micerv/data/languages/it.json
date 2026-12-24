@@ -1,7 +1,7 @@
 {
   "cliches": {
     "ai-default-names": "\\b(?:Elara|Kael|Kaelen|Lyra|Zephyr|Seraphina|Thorne|Eldoria|Aetheria|Elysia|Aldric|Lysandra|Valoria|Elarion|Sylvara)\\b",
-    "tapestry-prose": "\\btestimonianza (?:muta|silenziosa) di\\b|\\bsussurri di\\b",
+    "tapestry-prose": "\\btestimonianza (?:muta|silenziosa) di\\b",
     "solid-silence": "\\bsilenzio (?:assordante|di tomba|tombale)\\b",
     "held-breath": "\\btrattenne il (?:fiato|respiro)\\b",
     "shiver-down-spine": "\\bbrivido (?:gli|le|mi) (?:corse|percorse)\\b",
@@ -12,7 +12,7 @@
     "chosen-one": "\\bil prescelto\\b|\\bla prescelta\\b",
     "nothing-the-same": "\\b(?:niente|nulla) sarebbe (?:più )?stato (?:più )?come prima\\b",
     "life-lesson-ending": "\\b(?:capì|comprese) che (?:la vita|l'amore|a volte)\\b",
-    "as-you-know": "\\bcome (?:ben )?sai\\b",
+    "as-you-know": "\\bcome (?:ben|già) sai\\b|\\bcome sai,",
     "stated-feeling": "\\b(?:sentì|provò) una? (?:profond[oa]|immens[oa]|improvvis[oa]|stran[oa]) (?:tristezza|paura|gioia|sollievo|solitudine|pace|rabbia|colpa)\\b"
   },
   "habits": [

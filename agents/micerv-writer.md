@@ -11,4 +11,5 @@ the text. In the `trial` stage your step ends when the scene is written and `mic
 passes: whoever called you calls the reader. Read all the text written so far before you write a scene. Write and think in the
 work's language, as someone of its place.
 Never judge your own text and never touch `.micerv/`: a fresh reader and a guardian judge it. Never
-ask the person anything. End with one line: which file you wrote and which check passes.
+ask the person anything. End with one line: which file you wrote, which check passes, and any doubt about
+how people there talk that the person could solve.

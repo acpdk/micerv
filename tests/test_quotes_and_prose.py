@@ -102,7 +102,8 @@ def test_speech_marked_as_in_another_language_is_a_warning():
 
 @pytest.mark.parametrize(("text", "expected"), [
     ("l'homme qui rit", 3), ("—Hola, tía —dijo.", 3), ("हिन्दी में लिखो", 3), ("مَرْحَبًا يا صديقي", 3),
-    ("我喜欢看书", 2), ("ฉันรักภาษาไทย", 3), ("한국어로 써요", 2), ("...", 0)])
+    ("我喜欢看书", 2), ("ฉันรักภาษาไทย", 3), ("我和你 ok", 3), ("བོད་སྐད་ཡིན", 3), ("人々", 1),
+    ("한국어로 써요", 2), ("...", 0)])
 def test_words_are_counted_in_every_script(text, expected):
     assert count_words(text) == expected
 
@@ -112,6 +113,48 @@ def test_a_quote_is_shorter_in_dense_scripts():
     assert find("我喜欢看旧书", "昨天说过，我喜欢看旧书。")
 
 
-def test_right_to_left():
-    assert all(map(is_right_to_left, ("ar-EG", "he", "fa-IR", "pa-Arab-PK")))
-    assert not any(map(is_right_to_left, ("es-ES", "az-Latn", "ku-Latn", "pa")))
+def test_the_direction_comes_from_the_letters_unless_the_tag_names_the_script():
+    assert is_right_to_left("pnb-PK", "«سلام» 12") and is_right_to_left("he", "שלום")
+    assert not is_right_to_left("es-ES", "Hola, سلام.")
+    assert is_right_to_left("pa-Arab-PK", "") and not is_right_to_left("az-Latn", "سلام")
+
+
+@pytest.mark.parametrize(("tag", "text"), [
+    ("it", "Come sai che è morto? Come sai cucinare tu! I sussurri di mia nonna in chiesa."),
+    ("pt-BR", "Como você sabe disso? A escolhida para a vaga foi Ana. Tomou lugar à mesa."),
+    ("pt-PT", "A parede celular da planta."), ("fr-CA", "Ça fait du sens."),
+    ("fr-FR", "L'élu municipal ouvrit la salle."),
+    ("de-DE", "Sie kaufte ätherisches Öl, hielt die Luft an und tauchte. Am Ende des Tages."),
+    ("en-US", "This time stop at the light. It was a dark blue car in Tyre."),
+    ("en-MY", "The colour of the lorry."), ("es-CL", "Eso me hace sentido."),
+    ("es-MX", "Tiene dieciséis años. Colgaron un tapiz de lana."),
+    ("es-ES", "¿Venís a cenar? ¿Qué decís? Entendió que la memoria USB estaba rota. Tiro al tiro."),
+    ("es-ES", "De los tres melones, el elegido era el más feo.")])
+def test_ordinary_sentences_raise_nothing(tag, text):
+    assert phrase_problems({"01-a": text}, tag, {}) == []
+    assert warnings({"01-a": text}, tag, {}) == []
+
+
+@pytest.mark.parametrize(("tag", "say", "text"), [
+    ("hi-IN", "हम", "हमें घर जाना है।"), ("hi-IN", "कर", "करीम की किताब"), ("ta-IN", "நான", "நானும்")])
+def test_a_vowel_sign_does_not_end_a_word(tag, say, text):
+    soul = {"language": {"foreign": [{"say": say, "instead": "x"}]}}
+    assert phrase_problems({"01-a": text}, tag, soul) == []
+    assert len(phrase_problems({"01-a": f"{say} है"}, tag, soul)) == 1
+
+
+def test_a_hostile_list_of_phrases_is_cut():
+    long = {"language": {"foreign": [{"say": "a " * 2000, "instead": "x"}]}}
+    assert phrase_problems({"01-a": "a " * 100_000}, "eu", long) == []
+    many = {"language": {"foreign": [{"say": f"w{n}", "instead": "x"} for n in range(99)]}}
+    assert len(phrase_problems({"01-a": " ".join(f"w{n}" for n in range(99))}, "eu", many)) == 50
+
+
+def test_an_apostrophe_that_opens_a_word_is_not_speech():
+    soul = {"language": {"dialogue": "”"}}
+    assert warnings({"01-a": "'s Avonds kwam hij.\n”Hej”, sa hon."}, "it", soul) == []
+
+
+def test_sentences_end_in_every_script():
+    found = warnings({"01-a": "我喜欢看旧书和新书啊。" * 80}, "zh-CN", {})
+    assert any("rhythm" in w for w in found)

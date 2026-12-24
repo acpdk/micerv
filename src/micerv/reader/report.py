@@ -49,7 +49,7 @@ def forgotten_questions(reading: dict) -> list[dict]:
 def foreign_passages(reading: dict) -> list[dict]:
     """What nobody from there would write."""
     return [{**passage, "scene": note["scene"]} for note in reading["notes"]
-            for passage in note["foreign"]]
+            for passage in note.get("foreign", [])]
 
 
 def flat_stretches(notes: list[dict]) -> list[str]:

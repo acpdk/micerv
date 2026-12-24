@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import statistics
+import unicodedata
 from collections import Counter
 from collections.abc import Iterable
 from itertools import islice
@@ -18,8 +19,10 @@ PHRASE_WORDS = 5
 MAX_PHRASE_REPEATS = 2
 MAX_HITS = 20  # of one phrase in one scene
 NO_MARKS = "none"  # dialogue without marks is a choice of some authors
-DIALOGUE_MARKS = "—–\"“„«»‹「『‘'"
-DIALOGUE_LINE = re.compile(rf"^[ \t]*([{DIALOGUE_MARKS}])(?=\s*\S)", re.MULTILINE)
+MAX_OWN_PHRASES, MAX_OWN_PHRASE_CHARS = 50, 100
+DIALOGUE_MARKS = "—–―\"“”„‚«»‹›「『〝‘'"
+# Not the apostrophe of "'Twas" or "'s Avonds".
+DIALOGUE_LINE = re.compile(rf"^[ \t]*(?!'\w{{1,4}}\s)([{DIALOGUE_MARKS}])(?=\s*\S)", re.MULTILINE)
 
 
 def phrase_problems(scenes: dict[str, str], tag: str, soul: dict) -> list[str]:
@@ -33,9 +36,9 @@ def phrase_problems(scenes: dict[str, str], tag: str, soul: dict) -> list[str]:
 def _own_phrases(soul: dict) -> Iterable[Phrase]:
     profile = soul.get("language")
     foreign = profile.get("foreign") if isinstance(profile, dict) else None
-    for item in foreign if isinstance(foreign, list) else []:
+    for item in foreign[:MAX_OWN_PHRASES] if isinstance(foreign, list) else []:
         say = item.get("say") if isinstance(item, dict) else None
-        if isinstance(say, str) and say.strip():
+        if isinstance(say, str) and say.strip() and len(say) <= MAX_OWN_PHRASE_CHARS:
             yield Phrase("not said here", _literal(comparable(say)), str(item.get("instead")))
 
 
@@ -54,8 +57,14 @@ def _hits(scenes: dict[str, str], phrases: Iterable[Phrase]) -> list[str]:
             problems += [f"{scene}, line {text.count(chr(10), 0, hit.start()) + 1}: "
                          f"'{' '.join(hit.group(0).split())}' ({phrase.id}). "
                          f"Instead: {phrase.instead}"
-                         for hit in islice(phrase.pattern.finditer(text), MAX_HITS)]
+                         for hit in islice(phrase.pattern.finditer(text), MAX_HITS)
+                         if not _is_cut(text, hit.end())]
     return problems
+
+
+def _is_cut(text: str, end: int) -> bool:
+    """A vowel sign follows, as in Hindi or Tamil: the word goes on, and it is another one."""
+    return end < len(text) and unicodedata.category(text[end]).startswith("M")
 
 
 def warnings(scenes: dict[str, str], tag: str, soul: dict) -> list[str]:
@@ -64,7 +73,8 @@ def warnings(scenes: dict[str, str], tag: str, soul: dict) -> list[str]:
     found = [] if known else [
         f"MiCerv has no list of phrases for '{tag}': only the ones of docs/soul.json are checked"]
     if known:
-        found += _hits(scenes, known.calques) + _other_places(text, tag, known)
+        calques = [c for c in known.calques if language.place(tag) not in c.native_in]
+        found += _hits(scenes, calques) + _other_places(text, tag, known)
     found += _dialogue_warnings(scenes, soul)
     if count_words(text) < MIN_WORDS_FOR_RATES:
         return found
@@ -74,11 +84,12 @@ def warnings(scenes: dict[str, str], tag: str, soul: dict) -> list[str]:
 def _other_places(text: str, tag: str, known: language.Pack) -> list[str]:
     here = language.place(tag)
     found = []
-    for pattern, only in known.varieties:
-        used = Counter(hit.group(0).lower() for hit in pattern.finditer(text))
-        if used and here not in only:
+    for variety in known.varieties:
+        if not variety.is_foreign(here):
+            continue
+        if used := Counter(hit.group(0).lower() for hit in variety.words.finditer(text)):
             sample = ", ".join(w for w, _ in used.most_common(5))
-            found.append(f"of another place ({', '.join(only[:6])}), not of {tag}: {sample}")
+            found.append(f"of another place, not of {tag}: {sample}")
     return found
 
 

@@ -38,7 +38,7 @@ before any prose, which the writer obeys and the checks enforce.
    - `foreign`: what a translation would say and nobody there does, with what they do say. Five; ten
      when MiCerv has no list for that language. They become vetoed phrases.
 4. **Doubt aloud.** For each expression ask: have I read it from people of that place, or does it only
-   sound like them? Look it up if you can, ask the person if they are from there, or leave it out.
+   sound like them? Look it up if you can, leave the question for the person (a writer agent says it in its last line), or leave it out.
    A plain word is never wrong; false slang always is. The fewer texts a language has, the more often.
 5. Use it sparingly: the place is in the order of the sentence and in what is taken for granted
    more than in the words. Slang in every line is a costume.

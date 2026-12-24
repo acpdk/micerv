@@ -21,6 +21,7 @@ from micerv.work import (
 )
 
 SCENE_WORDS_TOLERANCE = 0.3
+MAX_TIMES_PLANNED = 3  # a longer scene is not searched for phrases: it could stall a hook
 
 
 @dataclass
@@ -70,7 +71,7 @@ def check_outline(work: Work) -> list[str]:
 
 
 def scene_problems(work: Work, scene_ids: list[str]) -> list[str]:
-    problems = []
+    problems, searched = [], {}
     for scene_id in scene_ids:
         if scene_id not in work.scenes:
             problems.append(f"{TEXT_DIR}/{scene_id}.md does not exist")
@@ -79,8 +80,9 @@ def scene_problems(work: Work, scene_ids: list[str]) -> list[str]:
         if abs(words - planned) > SCENE_WORDS_TOLERANCE * planned:
             problems.append(f"{scene_id}: {words} words; the outline says {planned}, give or take "
                             f"{SCENE_WORDS_TOLERANCE:.0%}")
-    written = {i: work.scenes[i] for i in scene_ids if i in work.scenes}
-    return problems + prose.phrase_problems(written, work.brief["language"], work.soul)
+        if words <= MAX_TIMES_PLANNED * planned:
+            searched[scene_id] = work.scenes[scene_id]
+    return problems + prose.phrase_problems(searched, work.brief["language"], work.soul)
 
 
 def check_trial(work: Work) -> list[str]:

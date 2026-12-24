@@ -21,6 +21,7 @@ from micerv.work import (
 
 READINGS = f"{STATE_DIR}/readings"
 MAX_SCENES = 200
+UNKNOWN_LANGUAGE = "the one of the text"
 
 SCENE_TASK = (
     "You are a demanding reader, not the author. You know nothing but this scene and your own "
@@ -60,7 +61,8 @@ FINAL_TASK = (
 
 
 def start(root: Path, text_dir: Path, reader: str, trial: bool,
-          language: str | None = None) -> dict:
+          language: str | None = None, variety: str | None = None) -> dict:
+    """`variety` says the place, the years and the people of the text, which slang depends on."""
     if language and (problem := tag_problem(language)):
         raise BadInput(problem)
     scenes = read_scenes(text_dir)
@@ -73,7 +75,8 @@ def start(root: Path, text_dir: Path, reader: str, trial: bool,
     resolved = text_dir.resolve()
     inside = resolved.is_relative_to(root.resolve())
     session = {"format": 1, "reader": reader, "trial": trial,
-               "language": language or "the one of the text",
+               "language": f"{language}: {variety}" if language and variety
+               else language or UNKNOWN_LANGUAGE,
                "started": datetime.now(UTC).isoformat(timespec="seconds"),
                "text": resolved.relative_to(root.resolve()).as_posix() if inside
                else str(resolved),
@@ -106,7 +109,8 @@ def next_step(root: Path, session_id: str) -> dict:
         return {"step": "done"}
     if len(notes) < len(session["scenes"]):
         scene = session["scenes"][len(notes)]
-        return {"step": "scene", "task": SCENE_TASK, "language": session["language"],
+        return {"step": "scene", "task": SCENE_TASK,
+                "language": session.get("language", UNKNOWN_LANGUAGE),
                 "scene": scene,
                 "notes_so_far": {"facts": ledger.facts(notes),
                                  "open_questions": list(ledger.open_questions(notes).values())},

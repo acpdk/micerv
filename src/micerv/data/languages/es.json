@@ -1,7 +1,7 @@
 {
   "cliches": {
     "ai-default-names": "\\b(?:Elara|Kael|Kaelen|Lyra|Zephyr|Seraphina|Thorne|Eldoria|Aetheria|Elysia|Aldric|Lysandra|Valoria|Elarion|Sylvara)\\b",
-    "tapestry-prose": "\\btapiz de\\b|\\b(?:un )?testimonio (?:mudo|silencioso) de\\b|\\bsusurros de\\b|\\bet[ée]re[oa]s?\\b",
+    "tapestry-prose": "\\btapiz de (?:estrellas|recuerdos|emociones|colores|sonidos|historias)\\b|\\b(?:un )?testimonio (?:mudo|silencioso) de\\b|\\bsusurros del (?:pasado|viento|tiempo)\\b|\\bet[ée]re[oa]s?\\b",
     "solid-silence": "\\bel silencio (?:se hizo|era) (?:espeso|denso|ensordecedor|absoluto|sepulcral)\\b|\\bsilencio (?:ensordecedor|sepulcral)\\b",
     "held-breath": "\\bcontuvo (?:el aliento|la respiraci[óo]n)\\b|\\baliento que no sab[íi]a que (?:estaba )?conten[íi]a\\b",
     "shiver-down-spine": "\\bescalofr[íi]o (?:le |me )?recorri[óo]\\b",
@@ -9,9 +9,9 @@
     "time-stopped": "\\bel tiempo (?:pareci[óo] |parec[íi]a )?(?:detenerse|se detuvo|se congel[óo])\\b",
     "generic-opening": "\\ben un mundo (?:donde|en el que)\\b|\\bera una noche (?:oscura|fr[íi]a|lluviosa)\\b|\\bcuenta la leyenda\\b",
     "all-a-dream": "\\btodo (?:hab[íi]a sido|fue|era) un sue[ñn]o\\b",
-    "chosen-one": "\\bel elegido\\b|\\bla elegida\\b",
+    "chosen-one": "\\b(?:el elegido|la elegida) (?:de la profec[íi]a|por el destino)\\b",
     "nothing-the-same": "\\b(?:ya )?nada (?:volver[íi]a|volvi[óo]) a ser (?:lo mismo|igual|como antes)\\b",
-    "life-lesson-ending": "\\b(?:comprendi[óo]|entendi[óo]|supo) (?:entonces )?que (?:la vida|el amor|la memoria|a veces)\\b",
+    "life-lesson-ending": "\\b(?:comprendi[óo]|entendi[óo]|supo) (?:entonces )?que (?:la vida|el amor|a veces)\\b",
     "as-you-know": "\\bcomo (?:ya |bien )?sabes\\b|\\bcomo ambos sabemos\\b",
     "stated-feeling": "\\bsinti[óo] (?:una? )?(?:profund[oa]|inmens[oa]|gran|extra[ñn][oa]|repentin[oa]) (?:tristeza|miedo|alegr[íi]a|alivio|soledad|paz|rabia|culpa|nostalgia)\\b"
   },
@@ -43,11 +43,16 @@
       "instead": "ocurrir, pasar"
     },
     {
-      "pattern": "\\bhac(?:e|en|ía|er) sentido\\b",
-      "instead": "tener sentido"
+      "pattern": "\\bhac(?:e|en|ía|er) (?:ningún |mucho |todo el )?sentido\\b",
+      "instead": "tener sentido",
+      "except": [
+        "CL",
+        "US",
+        "PR"
+      ]
     },
     {
-      "pattern": "\\brod(?:ó|aba) los ojos\\b",
+      "pattern": "\\brod(?:ó|aba) (?:los|sus) ojos\\b",
       "instead": "puso los ojos en blanco"
     },
     {
@@ -73,14 +78,14 @@
   ],
   "varieties": [
     {
-      "words": "\\b(?:vosotr[oa]s|vuestr[oa]s?|\\w+[áé]is)\\b",
+      "words": "\\b(?:vosotr[oa]s|vuestr[oa]s?|(?!(?:diec|veint)is[ée]is)\\w+[áé]is)\\b",
       "only": [
         "ES",
         "GQ"
       ]
     },
     {
-      "words": "\\b(?:vos|sos|tenés|querés|podés|sabés|venís|decís)\\b",
+      "words": "\\b(?:vos|tenés|querés|podés|sabés)\\b",
       "only": [
         "AR",
         "UY",
@@ -94,7 +99,8 @@
         "NI",
         "SV",
         "HN",
-        "GT"
+        "GT",
+        "PA"
       ]
     },
     {
@@ -108,7 +114,10 @@
       "words": "\\b(?:güey|órale|híjole|popotes?)\\b",
       "only": [
         "MX",
-        "US"
+        "US",
+        "GT",
+        "HN",
+        "SV"
       ]
     },
     {
@@ -120,7 +129,7 @@
       ]
     },
     {
-      "words": "\\b(?:cachai|we[óo]n(?:es)?|al tiro)\\b",
+      "words": "\\b(?:cachai|we[óo]n(?:es)?)\\b",
       "only": [
         "CL"
       ]

@@ -7,7 +7,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from micerv import export, guardian, prose
+from micerv import design, export, guardian, prose
 from micerv.envelope import (
     EXIT_BAD_INPUT,
     EXIT_OK,
@@ -83,16 +83,23 @@ def run_check(args: argparse.Namespace) -> Envelope:
     return checked(args.what.capitalize(), check(work))
 
 
-def _work_language(root: Path) -> str | None:
-    path = root / WORK_FILE
-    language = read_object(path).get("language") if path.is_file() else None
-    return language if isinstance(language, str) else None
+def _work_language(root: Path) -> tuple[str | None, str | None]:
+    """The tag, and the place and people that soul.json says."""
+    if not (root / WORK_FILE).is_file():
+        return None, None
+    work = stages.load(root)
+    if stages.check_brief(work):
+        return None, None
+    variety = design.mapping(work.soul.get("language")).get("variety")
+    return work.brief["language"], variety if design.is_filled(variety) else None
 
 
 def run_read_start(args: argparse.Namespace) -> Envelope:
     root = state_root()
+    language, variety = (args.language, None) if args.language or args.text \
+        else _work_language(root)
     data = session.start(root, Path(args.text) if args.text else root / TEXT_DIR, args.reader,
-                         args.trial, args.language or _work_language(root))
+                         args.trial, language, variety)
     return Envelope(True, f"Reading {data['id']} is open: {len(data['scenes'])} scene(s).", data,
                     next=f"micerv read next {data['id']}")
 

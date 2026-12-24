@@ -31,7 +31,8 @@ exception: it proves the voice once, and later edits belong to the full reading.
 
 ## The reader's protocol
 
-1. `read next` gives one scene and the reader's own notes. Never the plan or a later scene.
+1. `read next` gives one scene, the reader's own notes, and the language with the place, years and
+   people it belongs to. Never the plan or a later scene.
 2. `read note` refuses a note with a quote that is not in the scenes read so far.
 3. Two values for the same subject and attribute are a conflict that the reader must judge at the
    end, noticed or not.

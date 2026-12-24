@@ -1,13 +1,13 @@
 {
   "cliches": {
     "ai-default-names": "\\b(?:Elara|Kael|Kaelen|Lyra|Zephyr|Seraphina|Thorne|Eldoria|Aetheria|Elysia|Aldric|Lysandra|Valoria|Elarion|Sylvara)\\b",
-    "tapestry-prose": "\\btapestry of\\b|\\ba testament to\\b|\\bwhispers of\\b|\\bethereal\\b",
+    "tapestry-prose": "\\btapestry of (?:stars|memories|emotions|colou?rs|sounds|stories)\\b|\\ba testament to\\b|\\bwhispers of (?:the past|memory|time)\\b|\\bethereal\\b",
     "solid-silence": "\\bdeafening silence\\b|\\bthe silence (?:was|grew) (?:deafening|thick|heavy)\\b",
     "held-breath": "\\ba breath (?:he|she|they|I) (?:didn'?t|hadn'?t) (?:know|known|realized)\\b",
     "shiver-down-spine": "\\bshivers? (?:ran )?down (?:his|her|my|their) spine\\b",
     "pounding-heart": "\\b(?:his|her|my|their) heart (?:pounded|raced|hammered)\\b",
-    "time-stopped": "\\btime (?:seemed to )?(?:stop|stopped|stood still)\\b",
-    "generic-opening": "\\bin a world where\\b|\\bit was a dark\\b",
+    "time-stopped": "\\btime (?:seemed to (?:stop|stand still)|stood still)\\b",
+    "generic-opening": "\\bin a world where\\b|\\bit was a dark (?:and stormy )?night\\b",
     "all-a-dream": "\\bit (?:was|had been) all a dream\\b",
     "chosen-one": "\\bthe chosen one\\b",
     "nothing-the-same": "\\bnothing would ever be the same\\b",
@@ -40,26 +40,21 @@
   "calques": [],
   "varieties": [
     {
-      "words": "\\b(?:colour|favourite|neighbour|honour|pyjamas|tyre|kerb)\\w*\\b",
-      "only": [
-        "GB",
-        "IE",
-        "AU",
-        "NZ",
-        "ZA",
-        "IN",
-        "SG",
-        "NG",
-        "KE",
-        "CA",
-        "JM"
+      "words": "\\b(?:colour|favourite|neighbour|honour|pyjamas)\\w*\\b",
+      "except": [
+        "US",
+        "PH",
+        "PR",
+        "LR"
       ]
     },
     {
       "words": "\\b(?:color|favorite|neighbor|honor|pajamas)(?:s|ed|ing|hood)?\\b",
       "only": [
         "US",
-        "PH"
+        "PH",
+        "PR",
+        "LR"
       ]
     },
     {
@@ -67,19 +62,9 @@
       "only": [
         "US",
         "CA",
-        "PH"
-      ]
-    },
-    {
-      "words": "\\blorr(?:y|ies)\\b",
-      "only": [
-        "GB",
-        "IE",
-        "IN",
-        "SG",
-        "NG",
-        "KE",
-        "ZA"
+        "PH",
+        "PR",
+        "LR"
       ]
     }
   ]

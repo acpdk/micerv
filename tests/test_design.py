@@ -90,6 +90,7 @@ def changed(data, path, value):
     (["language", "slang", 0, "who"], "", "'who' is empty"),
     (["language", "foreign"], valid_soul()["language"]["foreign"][:4], "'foreign' needs 5"),
     (["language", "foreign"], valid_soul()["language"]["foreign"][:1] * 5, "'foreign' needs 5"),
+    (["language", "foreign", 0, "say"], "x" * 101, "at most 50 phrases"),
     (["language", "foreign", 0, "instead"], "", "'instead' is empty"),
     (["allowed_cliches"], ["held-breath"], "is an object"),
     (["allowed_cliches"], {"no-such-id": "because"}, "known id"),
@@ -129,5 +130,5 @@ def test_the_language_is_any_tag_and_says_its_place_when_it_matters():
     for tag in ("es-MX", "es-419", "quz", "zh-Hant-TW", "ca-valencia", "it", "yue-HK",
                 "sr-Latn-RS"):
         assert check_brief({**valid_brief(), "language": tag}) == [], tag
-    for tag in ("es", "pt", "Spanish", "ES", "", None, 3, "es_MX", "../en", 'en-US"'):
+    for tag in ("es", "pt", "Spanish", "ES", "", None, 3, "es_MX", "../en", 'en-US"', "spa-MX"):
         assert "'language'" in check_brief({**valid_brief(), "language": tag})[0], tag

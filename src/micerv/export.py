@@ -47,8 +47,7 @@ def _inline(text: str) -> str:
     return re.sub(r"\*(?!\s)((?:[^*<]|<strong>[^*<]*</strong>)+)(?<!\s)\*", r"<em>\1</em>", text)
 
 
-def _page(title: str, language: str, body: str) -> str:
-    direction = "rtl" if is_right_to_left(language) else "ltr"
+def _page(title: str, language: str, direction: str, body: str) -> str:
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE html>\n'
             '<html xmlns="http://www.w3.org/1999/xhtml" '
             f'xmlns:epub="http://www.idpf.org/2007/ops" lang="{language}" xml:lang="{language}" '
@@ -66,16 +65,15 @@ def _text_body(title: str, scenes: dict[str, str]) -> str:
     return f"<h1>{_escape(title)}</h1>" + "<hr/>".join(parts)
 
 
-def _package(work: dict, identifier: str) -> str:
+def _package(work: dict, direction: str) -> str:
     modified = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     author = work.get("author")
-    direction = "rtl" if is_right_to_left(work["language"]) else "ltr"
     creator = f"<dc:creator>{_escape(author)}</dc:creator>" \
         if isinstance(author, str) and author.strip() else ""
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<package version="3.0" '
             'unique-identifier="id" xmlns="http://www.idpf.org/2007/opf">'
             '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'
-            f'<dc:identifier id="id">urn:uuid:{identifier}</dc:identifier>'
+            f'<dc:identifier id="id">urn:uuid:{uuid.uuid4()}</dc:identifier>'
             f"<dc:title>{_escape(work['title'])}</dc:title>{creator}"
             f"<dc:language>{work['language']}</dc:language>"
             f'<meta property="dcterms:modified">{modified}</meta></metadata><manifest>'
@@ -87,6 +85,7 @@ def _package(work: dict, identifier: str) -> str:
 
 def _epub(work: dict, scenes: dict[str, str]) -> bytes:
     title, language = work["title"], work["language"]
+    direction = "rtl" if is_right_to_left(language, "".join(scenes.values())) else "ltr"
     contents = ('<nav epub:type="toc"><ol><li><a href="text.xhtml">'
                 f"{_escape(title)}</a></li></ol></nav>")
     file = io.BytesIO()
@@ -94,9 +93,10 @@ def _epub(work: dict, scenes: dict[str, str]) -> bytes:
         # The EPUB standard wants this entry first and uncompressed.
         book.writestr("mimetype", "application/epub+zip", zipfile.ZIP_STORED)
         book.writestr("META-INF/container.xml", CONTAINER)
-        book.writestr("book.opf", _package(work, str(uuid.uuid4())))
-        book.writestr("nav.xhtml", _page(title, language, contents))
-        book.writestr("text.xhtml", _page(title, language, _text_body(title, scenes)))
+        book.writestr("book.opf", _package(work, direction))
+        book.writestr("nav.xhtml", _page(title, language, direction, contents))
+        book.writestr("text.xhtml", _page(title, language, direction,
+                                             _text_body(title, scenes)))
     return file.getvalue()
 
 

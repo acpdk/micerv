@@ -31,10 +31,10 @@ the speech of a place (`native-language`).
    that changes what the beginning meant. It is an action or an object, not a thought.
 4. Write the **voice**: who tells it and how close they stand, the tense, at least three rules a
    reader could check ("never names the illness", "distances in walking time"), and what it avoids.
-5. Fill **`language`** with `native-language`: how that place and those people tell and talk.
-6. Give each **character** a want they would admit, a habit of the hands, a thing they avoid
+5. Give each **character** a want they would admit, a habit of the hands, a thing they avoid
    talking about, and how they speak that nobody else does. Names come from the seed's real place
    and generation.
+6. Fill **`language`** with `native-language`: how that place and those people tell and talk.
 7. A cliché kept on purpose goes in `allowed_cliches` with its id from the check and its reason.
 8. `micerv check soul`.
 
@@ -46,7 +46,7 @@ the speech of a place (`native-language`).
                  "reason": "<from the seed>"}],
   "voice": {"narrator": "<who, how close>", "tense": "<past or present>",
             "rules": ["<checkable rule>"], "avoid": ["<word or move>"]},
-  "language": {"variety": "...", "see": "the skill native-language"},
+  "language": {"variety": "<place, years, people; every key is in the skill native-language>"},
   "characters": [{"name": "<name>", "want": "<want>", "habit": "<of the hands>",
                   "avoids": "<topic>", "voice": "<how they speak>"}],
   "allowed_cliches": {"<id>": "<reason>"}
