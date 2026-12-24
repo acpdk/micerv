@@ -38,8 +38,9 @@ a run resumes in any session.
    their own words. Never invent a seed: without one, ask again with three kinds of example.
 5. **Follow the flow.** Run `micerv flow next`, load the skill it names, do that one step, repeat.
    In `guided` mode show the result and wait after each stage. In `one-shot` ask nothing more.
-6. **Send work to fresh agents.** The writer, the reader and the guardian are different agents:
-   `micerv-writer`, `micerv-reader`, `micerv-guardian`. Never give the reader or the guardian your
+6. **Send work to fresh agents.** The writer, the archivist, the reader and the guardian are different
+   agents: `micerv-writer`, `micerv-archivist`, `micerv-reader`, `micerv-guardian`. Scenes are written one
+   after another, never at once: each depends on what the last one really says. Never give the reader or the guardian your
    reasoning, the outline, or what you expect them to find.
 7. **Deliver.** `micerv export`, then tell the person where the files are, which decisions you
    took for them, and that no human has read it yet: the checks prove that it holds together,

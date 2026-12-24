@@ -31,15 +31,20 @@ People read on because a question is open. This skill places the questions. The 
    the last scene.
 5. Give each scene its `words`; the total stays within 20 % of `target_words`. Vary them.
 6. A question left open for good goes in `left_open` with the reason.
-7. `micerv check outline`.
+7. In each scene, `who` lists the people and things that matter in it, spelt as in `docs/soul.json`:
+   the writer gets what the text already said about them.
+8. If someone does not know something the reader or another person does, put it in `secrets`, with who
+   knows it when the story starts. The memory then checks that nobody acts on it too soon.
+9. `micerv check outline`.
 
 ## Format
 
 ```json
 {
   "scenes": [{"id": "01-<short-name>", "goal": "<who tries what>", "turn": "<what changes>",
-              "words": 500, "opens": [{"id": "<short-id>", "question": "<the reader's>"}],
+              "words": 500, "who": ["<name>"], "opens": [{"id": "<short-id>", "question": "<the reader's>"}],
               "closes": ["<short-id>"]}],
+  "secrets": [{"id": "<short-id>", "truth": "<what is so>", "known_by": ["<name>"]}],
   "left_open": {"<short-id>": "<reason>"}
 }
 ```

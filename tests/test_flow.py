@@ -2,12 +2,20 @@ import json
 import time
 
 import pytest
-from conftest import valid_brief, valid_outline, valid_soul, write_json, write_scenes
+from conftest import (
+    memory_note,
+    valid_brief,
+    valid_outline,
+    valid_soul,
+    write_json,
+    write_scenes,
+)
 
 from micerv.cli import main
 from micerv.envelope import BadInput
 from micerv.flow import hooks, stages
 from micerv.guardian import record, standing_problems
+from micerv.memory import store
 from micerv.reader import session
 from micerv.work import read_object, read_scenes
 
@@ -45,6 +53,13 @@ def read(root, trial):
         "ending": {"earned": True, "why": "yes", "quote": scenes[names[-1]][:30]}})
 
 
+def remember(root, *scenes):
+    questions = {"01-the-key": {"opens": [{"id": "door", "quote": "una llave de cobre"}]},
+                 "02-the-wardrobe": {"closes": [{"id": "door", "quote": "encuentra otra llave"}]}}
+    for scene in scenes:
+        store.add_note(stages.load(root), memory_note(scene, **questions[scene]))
+
+
 def judge(root, verdict="accept"):
     scenes = read_scenes(root / "text")
     passages = [{"scene": "01-the-key", "quote": quote, "why": "only here", "problem": "flat",
@@ -70,8 +85,12 @@ def test_a_whole_work_walks_every_stage(work, monkeypatch, capsys):
     assert current(work) == "trial"
     read(work, trial=True)
     assert current(work) == "draft"
+    assert tool(work, file_path=str(work / "text/02-the-wardrobe.md"))
+    remember(work, "01-the-key")
     assert not tool(work, file_path=str(work / "text/02-the-wardrobe.md"))
     write_scenes(work, {"02-the-wardrobe": full_text(SECOND)})
+    assert current(work) == "draft"
+    remember(work, "02-the-wardrobe")
     assert current(work) == "reading"
     assert main(["export"]) == 1
     read(work, trial=False)
@@ -85,6 +104,8 @@ def test_a_whole_work_walks_every_stage(work, monkeypatch, capsys):
     assert main(["flow", "next"]) == 0
     assert (work / "build/la-llave-el-armario.epub").is_file()
     write_scenes(work, {"02-the-wardrobe": full_text(SECOND) + "Fin."})
+    assert current(work) == "draft"
+    remember(work, "02-the-wardrobe")
     assert current(work) == "reading"
     capsys.readouterr()
 
@@ -92,6 +113,7 @@ def test_a_whole_work_walks_every_stage(work, monkeypatch, capsys):
 def test_a_new_title_needs_a_new_export(work, monkeypatch, capsys):
     monkeypatch.chdir(work)
     write_scenes(work, {"01-the-key": full_text(OPENING), "02-the-wardrobe": full_text(SECOND)})
+    remember(work, "01-the-key", "02-the-wardrobe")
     read(work, trial=True)
     read(work, trial=False)
     judge(work)

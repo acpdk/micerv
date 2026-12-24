@@ -18,6 +18,7 @@ from micerv.envelope import (
     checked,
 )
 from micerv.flow import hooks, stages
+from micerv.memory import store
 from micerv.reader import calibrate, command, duel, report, session
 from micerv.work import (
     MAX_FILE_BYTES,
@@ -78,8 +79,10 @@ def run_check(args: argparse.Namespace) -> Envelope:
         return checked("Prose", prose.phrase_problems(work.scenes, work.brief["language"],
                                                       work.soul),
                        warnings=prose.warnings(work.scenes, work.brief["language"], work.soul))
+    if args.what == "memory" and not work.scenes:
+        raise BadInput(f"There are no scenes in {TEXT_DIR}/.")
     check = {"brief": stages.check_brief, "soul": stages.check_soul,
-             "outline": stages.check_outline}[args.what]
+             "memory": store.problems, "outline": stages.check_outline}[args.what]
     return checked(args.what.capitalize(), check(work))
 
 
@@ -163,6 +166,41 @@ def run_duel_result(args: argparse.Namespace) -> Envelope:
                     data, warnings)
 
 
+def _designed_work() -> stages.Work:
+    """The memory is read against the outline, so the outline must be right first."""
+    work = stages.load(work_root())
+    for check in (stages.check_soul, stages.check_outline):
+        if problems := check(work):
+            raise BadInput("The design comes first.", problems)
+    return work
+
+
+def run_memory_next(args: argparse.Namespace) -> Envelope:
+    work = _designed_work()
+    step = store.next_step(work)
+    then = "flow next" if step["step"] == "done" else "memory note"
+    return Envelope(True, f"Step: {step['step']}.", step, next=f"micerv {then}")
+
+
+def run_memory_note(args: argparse.Namespace) -> Envelope:
+    work = _designed_work()
+    problems = store.add_note(work, stdin_object())
+    return Envelope(True, f"Saved. The memory finds {len(problems)} contradiction(s).",
+                    {"contradictions": problems}, next="micerv memory next")
+
+
+def run_memory_about(args: argparse.Namespace) -> Envelope:
+    work = _designed_work()
+    facts = store.about(work, args.subject)
+    return Envelope(True, f"{len(facts)} fact(s) about {args.subject}.", {"facts": facts})
+
+
+def run_memory_brief(args: argparse.Namespace) -> Envelope:
+    work = _designed_work()
+    data = store.briefing(work, args.scene)
+    return Envelope(True, f"What the text says before {args.scene}.", data)
+
+
 def run_judge(args: argparse.Namespace) -> Envelope:
     root = work_root()
     verdict_id = guardian.record(root, read_scenes(root / TEXT_DIR), stdin_object())
@@ -216,12 +254,19 @@ def build_parser() -> argparse.ArgumentParser:
 
     add(commands, "init", run_init, "write a blank work.json here")
     add(commands, "check", run_check, "check one part of the work").add_argument(
-        "what", choices=("brief", "soul", "outline", "prose"))
+        "what", choices=("brief", "soul", "outline", "memory", "prose"))
     add(commands, "judge", run_judge, "save the guardian's verdict (JSON on stdin)")
     add(commands, "calibrate", run_calibrate,
         "score a reading against errors planted on purpose", "id", "key")
     add(commands, "export", run_export, "build the text as Markdown and EPUB").add_argument(
         "--draft", action="store_true", help="export although a check fails")
+
+    memory = commands.add_parser("memory", help="what the text has made true").add_subparsers(
+        required=True)
+    add(memory, "next", run_memory_next, "the scene the archivist reads now")
+    add(memory, "note", run_memory_note, "save the archivist's note (JSON on stdin)")
+    add(memory, "about", run_memory_about, "all the text says of a person or thing", "subject")
+    add(memory, "brief", run_memory_brief, "what the writer of a scene must respect", "scene")
 
     read = commands.add_parser("read", help="the reader bot").add_subparsers(required=True)
     start = add(read, "start", run_read_start, "open a reading of the text as it is now")

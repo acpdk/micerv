@@ -2,7 +2,7 @@
 
 1. Evidence (.micerv/) is written by the micerv command, never by hand.
 2. No prose before its design: text/ is locked until the outline passes, and every scene but the
-   first until the trial scene passes.
+   first until the trial scene passes. After it, a new scene waits for the memory of the others.
 """
 
 from __future__ import annotations
@@ -12,6 +12,7 @@ from pathlib import Path
 
 from micerv.envelope import WRONG_SHAPE, BadInput
 from micerv.flow import stages
+from micerv.memory import store
 from micerv.work import STATE_DIR, TEXT_DIR, find_root, read_text
 
 PATH_KEYS = ("file_path", "notebook_path")
@@ -58,16 +59,31 @@ def _prose_reason(root: Path, path: Path) -> str | None:
         work = stages.load(root)
         past_trial = stages.is_past(work, "trial")
         past_outline = past_trial or stages.is_past(work, "outline")
+        memory_reason = _memory_reason(work, path) if past_trial else None
     except (BadInput, *WRONG_SHAPE) as error:
         if _is_unreadable(root / path):
             return None  # writing it again is how a scene in another encoding is repaired
         return f"The work cannot be read, so prose stays locked: {error}"
     if past_trial:
-        return None
+        return memory_reason
     if past_outline and path.stem == next(iter(work.planned())):
         return None
     missing = "the trial scene passes" if past_outline else "the outline passes"
     return f"{path.as_posix()} is locked until {missing}. Run `micerv flow next` and do that step."
+
+
+def _memory_reason(work: stages.Work, path: Path) -> str | None:
+    """A new scene waits until the memory holds every scene before it, without contradictions."""
+    planned = list(work.planned())
+    if path.stem in work.scenes or path.stem not in planned:
+        return None
+    before = planned[:planned.index(path.stem)]
+    if missing := [i for i in before if i not in work.scenes]:
+        return f"{path.as_posix()} is locked until {missing[0]} is written: scenes go in order."
+    if problems := store.problems(work):
+        return (f"{path.as_posix()} is locked until the memory of the work is up to date. "
+                f"First: {problems[0]}")
+    return None
 
 
 def _is_unreadable(path: Path) -> bool:

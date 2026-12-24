@@ -23,7 +23,7 @@ A revision that nobody compares can make a text worse with every pass. The outco
 1. Commit the current text, or copy `text/` aside, so that there is an old version.
 2. Read the finding and both quotes. Decide which side is wrong: usually the one that costs the
    story less, not the later one.
-3. Search the whole text for that fact. Fix every place, the consequences too (a total, a gesture
+3. Search the whole text for that fact (`micerv memory about "<name>"` lists where it is told). Fix every place, the consequences too (a total, a gesture
    with the other hand).
 4. Boredom and an unearned ending are rarely where they are felt. Look one or two scenes before:
    a turn that does not turn, a question closed too soon, a thing never planted.
@@ -34,7 +34,8 @@ A revision that nobody compares can make a text worse with every pass. The outco
    strongest or that the person likes.
 7. When you rewrote a scene for its quality, ask for a duel between the versions (`reader-bot`).
    Without a clear winner, restore the old one and fix only the finding.
-8. `micerv check prose`, `micerv flow next`, and a new reader.
+8. `micerv check prose`, a new archivist for the scenes that changed (`work-memory`), `micerv flow next`,
+   and a new reader.
 
 ## Review gate
 

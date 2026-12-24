@@ -14,8 +14,9 @@ Shortcuts, missing tests and incomplete guarantees, each with the version that r
 | D8 | `read run` and `duel run` have been tested with scripts, never with a model | A model's command may need other limits or a cleaner prompt | medium | 0.2 |
 | D9 | Three calibration stories, written by a model | See [calibration](calibration.md) | high | 0.2 |
 | D10 | No merge queue on `main` | GitHub gives it to repositories of an organization; the branch must be up to date instead | low | when the repository moves |
-| D11 | The reader's notes grow with the text and each step carries all of them | Fine for a short story; a novel needs a search over them | medium | 0.3, before novels |
+| D11 | The notes of the reader, and the facts the archivist is given, grow with the text and each step carries all of them; the writer still reads all the text | Fine for a short story; a novel needs only what matters to each scene | medium | 0.3, before novels |
 | D12 | The settings of `scripts/github-settings.sh` are not applied yet: `main` has no ruleset and accepts direct pushes | The required checks are only advice until an admin runs the script | medium | before the first outside pull request |
 | D13 | No native speaker has reviewed the lists by language or a text made with them | A model wrote the lists, and it knows some places much better than others | high | 0.2 for es, then with each language |
 | D14 | Models that judge tend to prefer text that sounds translated ([study](https://arxiv.org/pdf/2603.10351)) | A duel or the guardian may favour it; the reader answers with quotes, which helps and does not cure | medium | 0.3 |
 | D15 | Pull requests are not tested on macOS, only `main` after the merge and each night | A fault of macOS alone is seen after merging. GitHub often had no machine and failed the run | low | when the machines are reliable |
+| D16 | The memory compares what a model wrote down, by equal words for each subject and attribute | A fact it leaves out, or files under another attribute, hides its contradiction. How many it catches has not been measured | high | 0.2 |

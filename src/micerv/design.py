@@ -150,8 +150,28 @@ def check_outline(outline: dict, target_words: int) -> list[str]:
         problems.append("outline: number the scenes 01, 02, 03... in reading order")
     for scene_id, scene in zip(ids, scenes, strict=True):
         problems += missing_fields(scene, ("goal", "turn"), f"outline {scene_id}")
-    problems += _length_problems(scenes, target_words)
+    problems += _length_problems(scenes, target_words) + _memory_problems(ids, outline, scenes)
     return problems + _question_problems(ids, scenes, mapping(outline.get("left_open")))
+
+
+def _memory_problems(ids: list[str], outline: dict, scenes: list[dict]) -> list[str]:
+    """Who is in each scene, and what some of them do not know: the memory of the work uses both."""
+    problems = [f"outline {scene_id}: 'who' is the list of people and things that matter in it"
+                for scene_id, scene in zip(ids, scenes, strict=True)
+                if not _is_list_of_names(scene.get("who")) or not scene["who"]]
+    if "secrets" not in outline:
+        return problems
+    problems += list_problems(outline, ("secrets",), "outline: ")
+    for index, secret in enumerate(objects(outline["secrets"]), 1):
+        problems += missing_fields(secret, ("id", "truth"), f"outline secret {index}")
+        if not _is_list_of_names(secret.get("known_by")):
+            problems.append(f"outline secret {index}: 'known_by' is the list of who knows it when "
+                            "the story starts")
+    return problems
+
+
+def _is_list_of_names(value: object) -> bool:
+    return isinstance(value, list) and all(map(is_filled, value))
 
 
 def _length_problems(scenes: list[dict], target_words: int) -> list[str]:

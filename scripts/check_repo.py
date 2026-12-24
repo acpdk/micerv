@@ -47,6 +47,7 @@ def size_problems(root: Path) -> list[str]:
 
 def skill_problems(root: Path) -> list[str]:
     folders = {p.parent.name: p.read_text("utf-8") for p in root.glob("skills/*/SKILL.md")}
+    agent_name = r"`(micerv-(?:writer|reader|guardian|archivist)\w*)`"
     agents = {p.stem for p in root.glob("agents/*.md")}
     problems = [f"stage '{s.id}' names the missing skill '{s.skill}'" for s in STAGES
                 if s.skill not in folders]
@@ -65,7 +66,7 @@ def skill_problems(root: Path) -> list[str]:
         used = set(re.findall(r"\(use ([a-z-]+)\)", description))
         problems += [f"{name}: names the missing skill '{u}'" for u in used - set(folders)]
         problems += [f"{name}: names the missing agent '{a}'" for a in
-                     set(re.findall(r"`(micerv-(?:writer|reader|guardian)\w*)`", text)) - agents]
+                     set(re.findall(agent_name, text)) - agents]
     return problems
 
 
