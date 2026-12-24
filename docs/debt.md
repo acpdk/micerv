@@ -15,3 +15,4 @@ Shortcuts, missing tests and incomplete guarantees, each with the version that r
 | D9 | One calibration story, written by a model | See [calibration](calibration.md) | high | 0.2 |
 | D10 | No merge queue on `main` | GitHub gives it to repositories of an organization; the branch must be up to date instead | low | when the repository moves |
 | D11 | The reader's notes grow with the text and each step carries all of them | Fine for a short story; a novel needs a search over them | medium | 0.3, before novels |
+| D12 | The settings of `scripts/github-settings.sh` are not applied yet: `main` has no ruleset and accepts direct pushes | The required checks are only advice until an admin runs the script | medium | before the first outside pull request |
