@@ -27,11 +27,13 @@ A revision that nobody compares can make a text worse with every pass. The outco
    with the other hand).
 4. Boredom and an unearned ending are rarely where they are felt. Look one or two scenes before:
    a turn that does not turn, a question closed too soon, a thing never planted.
-5. Change the least that removes the cause. Do not touch the passages that the guardian called
+5. "Not said like this there": say the whole sentence again as someone of that place would, not
+   only the word (`native-language`). If you doubt the finding, look it up or ask the person.
+6. Change the least that removes the cause. Do not touch the passages that the guardian called
    strongest or that the person likes.
-6. When you rewrote a scene for its quality, ask for a duel between the versions (`reader-bot`).
+7. When you rewrote a scene for its quality, ask for a duel between the versions (`reader-bot`).
    Without a clear winner, restore the old one and fix only the finding.
-7. `micerv check prose`, `micerv flow next`, and a new reader.
+8. `micerv check prose`, `micerv flow next`, and a new reader.
 
 ## Review gate
 

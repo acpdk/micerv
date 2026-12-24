@@ -29,7 +29,8 @@ a run resumes in any session.
      Ask it open, before offering any option. A specific seed is worth more than a theme.
    - What should the reader feel in the last line?
    - What works differently here than in life, or than in other stories? (the odd rule)
-   - Who will read it, how long (1,000 to 15,000 words), and in which language (`es` or `en`)?
+   - Who will read it, how long (1,000 to 15,000 words), and in which language and **whose**:
+     from which country or region, and what age and people? Any language can be written.
    - Shall I finish it in one go (`one-shot`) or stop for you after each stage (`guided`)?
    "You decide" is a valid answer to all but the first. Tell them what you decided.
 4. **Write the brief.** `micerv init`, then fill `work.json` with their answers (`author` only if they want
@@ -42,7 +43,8 @@ a run resumes in any session.
    reasoning, the outline, or what you expect them to find.
 7. **Deliver.** `micerv export`, then tell the person where the files are, which decisions you
    took for them, and that no human has read it yet: the checks prove that it holds together,
-   not that it is good.
+   not that it is good. Ask for one reader from that place: nothing here replaces their ear, above
+   all in a language with few texts.
 
 ## Review gate
 

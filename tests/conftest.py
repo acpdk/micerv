@@ -16,7 +16,8 @@ SCENES = {"01-the-key": SCENE_1, "02-the-wardrobe": SCENE_2}
 
 def scene_note(scene: str, text: str, **changes) -> dict:
     return {"scene": scene, "facts": [], "opens": [], "closes": [], "contradictions": [],
-            "tension": 60, "keep_reading": True, "weakest": {"quote": text[:30], "why": "plain"},
+            "foreign": [], "tension": 60, "keep_reading": True,
+            "weakest": {"quote": text[:30], "why": "plain"},
             **changes}
 
 
@@ -54,7 +55,7 @@ def write_scenes(root: Path, scenes: dict[str, str]) -> None:
 
 
 def valid_brief() -> dict:
-    return {"format": 1, "kind": "short-story", "language": "es", "mode": "one-shot",
+    return {"format": 1, "kind": "short-story", "language": "es-ES", "mode": "one-shot",
             "title": "La llave & el armario", "audience": "adultos", "target_words": 1000,
             "soul": {"seed": "Mi abuela guardaba llaves sin puerta.", "emotion": "ternura",
                      "odd_rule": "Cada llave abre otra llave."}}
@@ -65,6 +66,12 @@ def valid_soul() -> dict:
                 "reason": "Viene de la semilla."}
     return {"decisions": [{"id": i, **decision} for i in ("premise", "narrator", "ending",
                                                          "title")],
+            "language": {"variety": "a village in Cuenca, today", "address": "tú; usted to the old",
+                         "telling": "facts first, the joke last", "dialogue": "—",
+                         "slang": [{"say": s, "means": "x", "who": "Marta"}
+                                   for s in ("majo", "vale", "apañado")],
+                         "foreign": [{"say": f"rodó los ojos {n}", "instead": "resopló"}
+                                     for n in range(5)]},
             "voice": {"narrator": "third person", "tense": "present",
                       "rules": ["short", "dry", "no adjectives in pairs"]},
             "characters": [{"name": "Marta", "want": "open it", "habit": "counts",

@@ -20,7 +20,8 @@ covered knows who is speaking.
 
 ## Workflow
 
-1. From `docs/soul.json` take each speaker's `voice` and `avoids`. Write what each wants from this
+1. From `docs/soul.json` take each speaker's `voice` and `avoids`, and from `language` how people there
+   address each other, the slang of each age and the marks that open speech. Write what each wants from this
    conversation, and what they would never say aloud.
 2. Write the exchange so that answers miss: someone answers another question, changes the subject
    when it comes near what they avoid, or does something instead.

@@ -6,10 +6,10 @@ from pathlib import Path
 
 from micerv.design import is_filled
 from micerv.envelope import BadInput
+from micerv.language import count_words
 from micerv.quotes import find
 from micerv.work import (
     STATE_DIR,
-    count_words,
     create_record,
     read_object,
     read_scenes,
@@ -25,7 +25,7 @@ TASK = (
     "Two versions of the same piece. Read both as a demanding reader and choose the one you "
     "would rather keep reading. Longer is not better. Answer with one JSON object: {better, "
     "quote, why}; better is 'one' or 'two', and quote is copied word for word from the version "
-    "you chose, 12 characters or more."
+    "you chose, 12 characters or more (6 in Chinese, Japanese or Korean)."
 )
 
 

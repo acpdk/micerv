@@ -8,13 +8,13 @@ from pathlib import Path
 
 from micerv import design, export, guardian, prose
 from micerv.envelope import WRONG_SHAPE, BadInput
+from micerv.language import count_words
 from micerv.reader import report
 from micerv.work import (
     OUTLINE_FILE,
     SOUL_FILE,
     TEXT_DIR,
     WORK_FILE,
-    count_words,
     read_object,
     read_scenes,
     text_hash,
@@ -58,7 +58,9 @@ def check_brief(work: Work) -> list[str]:
 
 
 def check_soul(work: Work) -> list[str]:
-    return design.check_soul(work.soul) if work.soul else [f"{SOUL_FILE} does not exist"]
+    if not work.soul:
+        return [f"{SOUL_FILE} does not exist"]
+    return check_brief(work) or design.check_soul(work.soul, work.brief["language"])
 
 
 def check_outline(work: Work) -> list[str]:
@@ -77,9 +79,8 @@ def scene_problems(work: Work, scene_ids: list[str]) -> list[str]:
         if abs(words - planned) > SCENE_WORDS_TOLERANCE * planned:
             problems.append(f"{scene_id}: {words} words; the outline says {planned}, give or take "
                             f"{SCENE_WORDS_TOLERANCE:.0%}")
-    allowed = set(design.mapping(work.soul.get("allowed_cliches")))
     written = {i: work.scenes[i] for i in scene_ids if i in work.scenes}
-    return problems + prose.cliche_problems(written, allowed)
+    return problems + prose.phrase_problems(written, work.brief["language"], work.soul)
 
 
 def check_trial(work: Work) -> list[str]:
@@ -120,8 +121,8 @@ STAGES = (
     Stage("brief", "The person's answers", "micerv-start",
           "Ask the kickoff questions of the skill and write work.json.", check_brief),
     Stage("soul", "What only this work can be", "literary-soul",
-          "Write docs/soul.json: the obvious options discarded, the voice, the characters and "
-          "the ending.", check_soul),
+          "Write docs/soul.json: the obvious options discarded, how that place talks (skill "
+          "native-language), the voice, the characters and the ending.", check_soul),
     Stage("outline", "The scenes and the questions that pull the reader", "story-structure",
           "Write docs/outline.json: what turns in each scene, the questions it opens and closes.",
           check_outline),

@@ -1,0 +1,75 @@
+{
+  "cliches": {
+    "ai-default-names": "\\b(?:Elara|Kael|Kaelen|Lyra|Zephyr|Seraphina|Thorne|Eldoria|Aetheria|Elysia|Aldric|Lysandra|Valoria|Elarion|Sylvara)\\b",
+    "tapestry-prose": "\\b(?:stummes|stiller) Zeug(?:nis|e)\\b|\\bätherisch\\w*\\b",
+    "solid-silence": "\\b(?:ohrenbetäubende|dröhnende) Stille\\b|\\bTotenstille\\b",
+    "held-breath": "\\bhielt (?:den Atem|die Luft) an\\b",
+    "shiver-down-spine": "\\bSchauer (?:lief|jagte|rann) (?:ihm|ihr|mir)\\b",
+    "pounding-heart": "\\b(?:sein|ihr|mein) Herz (?:pochte|raste|hämmerte)\\b",
+    "time-stopped": "\\bdie Zeit (?:schien stillzustehen|stand still|blieb stehen)\\b",
+    "generic-opening": "\\bin einer Welt, in der\\b|\\bes war eine (?:dunkle|kalte|regnerische) Nacht\\b",
+    "all-a-dream": "\\b(?:alles )?(?:war )?nur ein Traum gewesen\\b",
+    "chosen-one": "\\b(?:der|die) Auserwählte\\b",
+    "nothing-the-same": "\\bnichts (?:würde|sollte) (?:je(?:mals)? )?(?:wieder |mehr )?(?:so )?sein,? wie (?:zuvor|früher|vorher)\\b",
+    "life-lesson-ending": "\\b(?:begriff|verstand|erkannte), dass (?:das Leben|die Liebe|manchmal)\\b",
+    "as-you-know": "\\bwie du (?:ja )?weißt\\b",
+    "stated-feeling": "\\b(?:spürte|fühlte|empfand) eine? (?:tiefe|plötzliche|seltsame|unendliche)[rn]? (?:Trauer|Angst|Freude|Erleichterung|Einsamkeit|Wut|Schuld)\\b"
+  },
+  "habits": [
+    {
+      "name": "not X but Y",
+      "pattern": "\\bes war (?:nicht|kein\\w*)\\b[^.;:?!\\n]{1,60}[,;.] ?(?:sondern|es war)\\b",
+      "per_1000_words": 1.5
+    },
+    {
+      "name": "as if",
+      "pattern": "\\bals (?:ob|wäre|hätte)\\b",
+      "per_1000_words": 4
+    },
+    {
+      "name": "lists of three",
+      "pattern": "\\b\\w+, \\w+ und \\w+\\b",
+      "per_1000_words": 5
+    }
+  ],
+  "calques": [
+    {
+      "pattern": "\\brollte (?:seine|ihre) Augen\\b",
+      "instead": "verdrehte die Augen"
+    },
+    {
+      "pattern": "\\bschüttelte (?:seinen|ihren) Kopf\\b",
+      "instead": "schüttelte den Kopf"
+    },
+    {
+      "pattern": "\\bam Ende des Tages\\b",
+      "instead": "letztlich, abends"
+    }
+  ],
+  "varieties": [
+    {
+      "words": "\\b(?:Jänner|Paradeiser|Erdäpfel)\\b",
+      "only": [
+        "AT",
+        "IT"
+      ]
+    },
+    {
+      "words": "\\b(?:Velo|Velos|Trottoir|parkieren|grillieren)\\b",
+      "only": [
+        "CH",
+        "LI"
+      ]
+    },
+    {
+      "words": "\\b\\w*ß\\w*\\b",
+      "only": [
+        "DE",
+        "AT",
+        "LU",
+        "BE",
+        "IT"
+      ]
+    }
+  ]
+}

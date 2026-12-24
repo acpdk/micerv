@@ -27,9 +27,33 @@ again. "Real flaw" and "false alarm" are the judgement of the model that wrote t
 person. After the first readings, `calibrate` learned to accept the consequences of a planted error
 as part of it.
 
+## es-02-language and fr-01-language, 24 December 2026
+
+Two original stories of three short scenes, one in the Spanish of Madrid and one in the French of
+France. Each has six planted phrases that nobody there would write: copies of English idioms, slang
+of another country, the wrong form of address and speech marked as in English. The readers were
+told only the tag (`es-ES`, `fr-FR`). Same model and conditions as above.
+
+| Text | Reading | Planted phrases found | Other findings |
+|---|---|---|---|
+| es-02, planted | 1 | 6 of 6 | 1, about a question left open, not about language |
+| es-02, planted | 2 | 6 of 6 | 0 |
+| fr-01, planted | 1 | 6 of 6 | 0 |
+| fr-01, planted | 2 | 6 of 6 | 0 |
+| es-02, clean | 1 | | 1 real flaw of language, since corrected, and 1 question left open |
+| fr-01, clean | 1 | | 0 |
+
+The real flaw: a neighbour takes two "cañas" out of the fridge, and a caña is poured from a tap in
+a bar. The corrected text has not been read again.
+
+These are two of the languages that models know best, and the planted phrases are plain ones. It says
+nothing yet about Chilean Spanish, Quechua or Yoruba. In a
+[study of 21 Spanish-speaking countries](https://arxiv.org/html/2602.09346v1) the models knew the
+words of Spain best and those of Chile worst.
+
 ## What this does not say
 
-- One story, short, by one author, in one language, and seven readings by one model.
+- Three stories, short, by one author, in two languages, and thirteen readings by one model.
 - The planted errors were chosen by whoever wrote the story. Subtler ones may pass.
 - The published numbers are lower on harder sets: in
   [FlawedFictions](https://arxiv.org/html/2504.11900v3) the best models matched people (0.76) on

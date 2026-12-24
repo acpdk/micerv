@@ -1,0 +1,86 @@
+{
+  "cliches": {
+    "ai-default-names": "\\b(?:Elara|Kael|Kaelen|Lyra|Zephyr|Seraphina|Thorne|Eldoria|Aetheria|Elysia|Aldric|Lysandra|Valoria|Elarion|Sylvara)\\b",
+    "tapestry-prose": "\\btapestry of\\b|\\ba testament to\\b|\\bwhispers of\\b|\\bethereal\\b",
+    "solid-silence": "\\bdeafening silence\\b|\\bthe silence (?:was|grew) (?:deafening|thick|heavy)\\b",
+    "held-breath": "\\ba breath (?:he|she|they|I) (?:didn'?t|hadn'?t) (?:know|known|realized)\\b",
+    "shiver-down-spine": "\\bshivers? (?:ran )?down (?:his|her|my|their) spine\\b",
+    "pounding-heart": "\\b(?:his|her|my|their) heart (?:pounded|raced|hammered)\\b",
+    "time-stopped": "\\btime (?:seemed to )?(?:stop|stopped|stood still)\\b",
+    "generic-opening": "\\bin a world where\\b|\\bit was a dark\\b",
+    "all-a-dream": "\\bit (?:was|had been) all a dream\\b",
+    "chosen-one": "\\bthe chosen one\\b",
+    "nothing-the-same": "\\bnothing would ever be the same\\b",
+    "life-lesson-ending": "\\b(?:realized|understood) that (?:life|love|sometimes)\\b",
+    "as-you-know": "\\bas you (?:well )?know\\b",
+    "stated-feeling": "\\bfelt a (?:deep|profound|sudden|strange|wave of) (?:sadness|fear|joy|relief|loneliness|peace|anger|guilt)\\b"
+  },
+  "habits": [
+    {
+      "name": "not X but Y",
+      "pattern": "\\b(?:(?:was|is)n't|(?:was|is) not)\\b[^.;:?!\\n]{1,60}[,;.] ?(?:it was|it is|but)\\b",
+      "per_1000_words": 1.5
+    },
+    {
+      "name": "as if",
+      "pattern": "\\bas if\\b|\\bas though\\b",
+      "per_1000_words": 4
+    },
+    {
+      "name": "lists of three",
+      "pattern": "\\b\\w+, \\w+,? and \\w+\\b",
+      "per_1000_words": 5
+    },
+    {
+      "name": "adverbs in -ly",
+      "pattern": "\\b\\w{3,}ly\\b",
+      "per_1000_words": 12
+    }
+  ],
+  "calques": [],
+  "varieties": [
+    {
+      "words": "\\b(?:colour|favourite|neighbour|honour|pyjamas|tyre|kerb)\\w*\\b",
+      "only": [
+        "GB",
+        "IE",
+        "AU",
+        "NZ",
+        "ZA",
+        "IN",
+        "SG",
+        "NG",
+        "KE",
+        "CA",
+        "JM"
+      ]
+    },
+    {
+      "words": "\\b(?:color|favorite|neighbor|honor|pajamas)(?:s|ed|ing|hood)?\\b",
+      "only": [
+        "US",
+        "PH"
+      ]
+    },
+    {
+      "words": "\\b(?:sidewalk|faucet)s?\\b",
+      "only": [
+        "US",
+        "CA",
+        "PH"
+      ]
+    },
+    {
+      "words": "\\blorr(?:y|ies)\\b",
+      "only": [
+        "GB",
+        "IE",
+        "IN",
+        "SG",
+        "NG",
+        "KE",
+        "ZA"
+      ]
+    }
+  ]
+}

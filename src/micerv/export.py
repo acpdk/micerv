@@ -13,6 +13,7 @@ from html import escape
 from pathlib import Path
 
 from micerv.envelope import BadInput
+from micerv.language import is_right_to_left
 from micerv.work import STATE_DIR, read_object, write_bytes, write_object
 
 EXPORT_RECORD = f"{STATE_DIR}/export.json"
@@ -47,9 +48,11 @@ def _inline(text: str) -> str:
 
 
 def _page(title: str, language: str, body: str) -> str:
+    direction = "rtl" if is_right_to_left(language) else "ltr"
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE html>\n'
             '<html xmlns="http://www.w3.org/1999/xhtml" '
-            f'xmlns:epub="http://www.idpf.org/2007/ops" lang="{language}" xml:lang="{language}">'
+            f'xmlns:epub="http://www.idpf.org/2007/ops" lang="{language}" xml:lang="{language}" '
+            f'dir="{direction}">'
             f"<head><title>{_escape(title)}</title></head><body>{body}</body></html>\n")
 
 
@@ -66,6 +69,7 @@ def _text_body(title: str, scenes: dict[str, str]) -> str:
 def _package(work: dict, identifier: str) -> str:
     modified = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     author = work.get("author")
+    direction = "rtl" if is_right_to_left(work["language"]) else "ltr"
     creator = f"<dc:creator>{_escape(author)}</dc:creator>" \
         if isinstance(author, str) and author.strip() else ""
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<package version="3.0" '
@@ -77,7 +81,8 @@ def _package(work: dict, identifier: str) -> str:
             f'<meta property="dcterms:modified">{modified}</meta></metadata><manifest>'
             '<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>'
             '<item id="text" href="text.xhtml" media-type="application/xhtml+xml"/></manifest>'
-            '<spine><itemref idref="text"/></spine></package>\n')
+            f'<spine page-progression-direction="{direction}"><itemref idref="text"/>'
+            "</spine></package>\n")
 
 
 def _epub(work: dict, scenes: dict[str, str]) -> bytes:

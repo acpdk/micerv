@@ -12,6 +12,7 @@ fails when a guarantee names no test, when a test does not exist, or when a gap 
 - Test: tests/test_quotes_and_prose.py::test_a_short_or_wrong_quote_never_counts
 - Test: tests/test_duel_calibrate_command.py::test_a_vote_quotes_the_version_it_chose
 - Test: tests/test_flow.py::test_a_verdict_without_its_evidence_is_refused
+- Test: tests/test_reading.py::test_what_nobody_there_would_say_is_a_problem_with_its_quote
 
 ## G2. The command shows the reader neither the plan nor what comes next
 
@@ -72,3 +73,11 @@ fails when a guarantee names no test, when a test does not exist, or when a gap 
 ## G10. An export does not overwrite what the person changed
 
 - Test: tests/test_cli_and_export.py::test_a_file_the_person_edited_is_not_overwritten
+
+## G11. No language is refused, and none is written without deciding how its people talk
+
+- Test: tests/test_design.py::test_the_language_is_any_tag_and_says_its_place_when_it_matters
+- Test: tests/test_design.py::test_a_language_without_a_list_brings_a_longer_one
+- Test: tests/test_quotes_and_prose.py::test_words_are_counted_in_every_script
+- Test: tests/test_quotes_and_prose.py::test_what_the_work_calls_foreign_is_vetoed_in_any_script
+- Not tested: that a native speaker finds the result their own (D13)

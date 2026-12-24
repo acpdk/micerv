@@ -15,6 +15,9 @@ what it said on page two, and at judging its own work. MiCerv takes the approach
 
 - **Soul first.** It starts from a true thing of yours, discards the five obvious options of every
   key choice and fixes the voice before the first sentence.
+- **Born in its language, not translated.** Each work fixes its place before the first sentence: who
+  says which "you" to whom, how a story is told there, whose slang it is, and the phrases a
+  translation would use, which are then vetoed. The reader bot reports what nobody there would say.
 - **Enforced order.** Prose is refused until its design passes, and every scene but the first until
   that first scene makes a stranger want the next. The files decide the stage, not the model.
 - **Whoever writes does not judge.** The writer, the reader and the guardian are different agents.
@@ -27,8 +30,9 @@ It reads scene by scene without seeing the plan. It writes down the facts, the q
 and close, how much it wants to go on and where it would stop. `micerv` compares its facts with each
 other, so a contradiction that the reader wrote down without noticing also comes out.
 
-First measure, on one Spanish story of six scenes with six errors planted on purpose: three readings
-by a mid-tier model found all six each time. That is one short story, not proof for a novel. The
+First measure, by a mid-tier model on short stories with faults planted on purpose: all six errors of
+fact in each of three readings, and all six phrases that sound foreign in each of four (Spanish and
+French). Those are three short stories, not proof for a novel or for a language with few texts. The
 numbers and their limits: [docs/calibration.md](docs/calibration.md).
 
 ## Install
@@ -68,7 +72,9 @@ a command that does not exist gets the usual help text.
 
 ## State
 
-Version 0.1. It finishes **short stories** (1,000 to 15,000 words) in **Spanish or English**.
+Version 0.1. It finishes **short stories** (1,000 to 15,000 words) in **any
+language and variety** (`es-MX`, `pt-BR`, `ar-EG`, `quz`...). Spanish, English, Portuguese, French, Italian
+and German also have lists that the program checks. No native speaker has reviewed them yet.
 Articles, novels and scripts are in the [roadmap](docs/roadmap.md), not in the code. No story has
 yet been made with it from start to finish and read by people. A text whose checks all pass holds
 together; that it is good is for its readers to say. Every known gap is in

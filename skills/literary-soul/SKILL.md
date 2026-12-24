@@ -18,7 +18,8 @@ skill turns the person's seed into choices that could only be this work's. The o
 
 - The `soul` stage, or a story that reads like any other.
 
-**Not this skill:** scenes and questions (`story-structure`); sentences (`voice-and-prose`).
+**Not this skill:** scenes and questions (`story-structure`); sentences (`voice-and-prose`);
+the speech of a place (`native-language`).
 
 ## Workflow
 
@@ -30,11 +31,12 @@ skill turns the person's seed into choices that could only be this work's. The o
    that changes what the beginning meant. It is an action or an object, not a thought.
 4. Write the **voice**: who tells it and how close they stand, the tense, at least three rules a
    reader could check ("never names the illness", "distances in walking time"), and what it avoids.
-5. Give each **character** a want they would admit, a habit of the hands, a thing they avoid
+5. Fill **`language`** with `native-language`: how that place and those people tell and talk.
+6. Give each **character** a want they would admit, a habit of the hands, a thing they avoid
    talking about, and how they speak that nobody else does. Names come from the seed's real place
    and generation.
-6. A cliché kept on purpose goes in `allowed_cliches` with its id from the check and its reason.
-7. `micerv check soul`.
+7. A cliché kept on purpose goes in `allowed_cliches` with its id from the check and its reason.
+8. `micerv check soul`.
 
 ## Format
 
@@ -44,6 +46,7 @@ skill turns the person's seed into choices that could only be this work's. The o
                  "reason": "<from the seed>"}],
   "voice": {"narrator": "<who, how close>", "tense": "<past or present>",
             "rules": ["<checkable rule>"], "avoid": ["<word or move>"]},
+  "language": {"variety": "...", "see": "the skill native-language"},
   "characters": [{"name": "<name>", "want": "<want>", "habit": "<of the hands>",
                   "avoids": "<topic>", "voice": "<how they speak>"}],
   "allowed_cliches": {"<id>": "<reason>"}

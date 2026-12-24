@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from micerv.envelope import BadInput
+from micerv.language import tag_problem
 from micerv.reader import ledger
 from micerv.reader.notes import final_note_problems, scene_note_problems, tidy
 from micerv.work import (
@@ -34,9 +35,15 @@ SCENE_TASK = (
     "contradictions: places where the scene cannot be true together with something you read "
     "before, as {what, scene, quote, scene_before, quote_before}; a lie, a change the story "
     "tells or a mystery is not one. "
+    "foreign: passages that a native writer of `language`, from that place, would not write: an "
+    "expression copied from another language, an idiom nobody says, slang of another place, age or "
+    "class, the wrong form of address, speech marked as in another language; as {quote, why, "
+    "native}, where native is how it is said there. The slang and dialect of that place are "
+    "right, and so is a character who comes from elsewhere. "
     "tension: 0 to 100, how much you need to know what comes next. keep_reading: true or false, "
     "honestly. weakest: {quote, why}, the weakest passage. "
-    "Copy every quote word for word from the text, 12 characters or more. Use [] for none."
+    "Copy every quote word for word from the text, 12 characters or more (6 in Chinese, "
+    "Japanese or Korean). Use [] for none."
 )
 FINAL_TASK = (
     "You have finished reading. Answer with one JSON object with these keys. "
@@ -52,7 +59,10 @@ FINAL_TASK = (
 )
 
 
-def start(root: Path, text_dir: Path, reader: str, trial: bool) -> dict:
+def start(root: Path, text_dir: Path, reader: str, trial: bool,
+          language: str | None = None) -> dict:
+    if language and (problem := tag_problem(language)):
+        raise BadInput(problem)
     scenes = read_scenes(text_dir)
     if trial:
         scenes = dict(list(scenes.items())[:1])
@@ -63,6 +73,7 @@ def start(root: Path, text_dir: Path, reader: str, trial: bool) -> dict:
     resolved = text_dir.resolve()
     inside = resolved.is_relative_to(root.resolve())
     session = {"format": 1, "reader": reader, "trial": trial,
+               "language": language or "the one of the text",
                "started": datetime.now(UTC).isoformat(timespec="seconds"),
                "text": resolved.relative_to(root.resolve()).as_posix() if inside
                else str(resolved),
@@ -95,7 +106,8 @@ def next_step(root: Path, session_id: str) -> dict:
         return {"step": "done"}
     if len(notes) < len(session["scenes"]):
         scene = session["scenes"][len(notes)]
-        return {"step": "scene", "task": SCENE_TASK, "scene": scene,
+        return {"step": "scene", "task": SCENE_TASK, "language": session["language"],
+                "scene": scene,
                 "notes_so_far": {"facts": ledger.facts(notes),
                                  "open_questions": list(ledger.open_questions(notes).values())},
                 "text": scenes[scene]}

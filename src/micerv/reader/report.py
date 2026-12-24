@@ -46,6 +46,12 @@ def forgotten_questions(reading: dict) -> list[dict]:
             if q["verdict"] == "forgotten" and q["id"] in pending]
 
 
+def foreign_passages(reading: dict) -> list[dict]:
+    """What nobody from there would write."""
+    return [{**passage, "scene": note["scene"]} for note in reading["notes"]
+            for passage in note["foreign"]]
+
+
 def flat_stretches(notes: list[dict]) -> list[str]:
     """The scene where each flat stretch ends."""
     ends = []
@@ -62,6 +68,8 @@ def problems(reading: dict) -> list[str]:
     notes = reading["notes"]
     found = [f"{c['scene']}: contradiction, {c['what']} Here: \"{c['quote']}\". Before, in "
              f"{c['scene_before']}: \"{c['quote_before']}\"." for c in contradictions(reading)]
+    found += [f"{p['scene']}: not said like this there, \"{p['quote']}\" ({p['why']}). There: "
+              f"{p['native']}" for p in foreign_passages(reading)]
     # After the last scene of the whole text there is nothing left to go on to.
     found += [f"{n['scene']}: the reader would stop here. Weakest: \"{n['weakest']['quote']}\" "
               f"({n['weakest']['why']})" for n in (notes if reading["trial"] else notes[:-1])

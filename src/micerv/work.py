@@ -177,7 +177,3 @@ def read_scenes(folder: Path) -> dict[str, str]:
 def text_hash(scenes: dict[str, str]) -> str:
     packed = json.dumps(list(scenes.items()), ensure_ascii=False)
     return hashlib.sha256(packed.encode("utf-8", "surrogatepass")).hexdigest()[:16]
-
-
-def count_words(text: str) -> int:
-    return len(re.findall(r"\w+(?:['’-]\w+)*", text))

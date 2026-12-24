@@ -20,7 +20,8 @@ def full_text(sentence: str) -> str:
 
 def note(scene, text, **changes):
     return {"scene": scene, "facts": [], "opens": [], "closes": [], "contradictions": [],
-            "tension": 60, "keep_reading": True, "weakest": {"quote": text[:30], "why": "x"},
+            "foreign": [], "tension": 60, "keep_reading": True,
+            "weakest": {"quote": text[:30], "why": "x"},
             **changes}
 
 

@@ -1,0 +1,55 @@
+{
+  "cliches": {
+    "ai-default-names": "\\b(?:Elara|Kael|Kaelen|Lyra|Zephyr|Seraphina|Thorne|Eldoria|Aetheria|Elysia|Aldric|Lysandra|Valoria|Elarion|Sylvara)\\b",
+    "tapestry-prose": "\\btestimonianza (?:muta|silenziosa) di\\b|\\bsussurri di\\b",
+    "solid-silence": "\\bsilenzio (?:assordante|di tomba|tombale)\\b",
+    "held-breath": "\\btrattenne il (?:fiato|respiro)\\b",
+    "shiver-down-spine": "\\bbrivido (?:gli|le|mi) (?:corse|percorse)\\b",
+    "pounding-heart": "\\bil cuore (?:gli |le |mi )?(?:batteva (?:forte|all'impazzata)|martellava)\\b",
+    "time-stopped": "\\bil tempo (?:sembrò |parve )?(?:fermarsi|si fermò)\\b",
+    "generic-opening": "\\bin un mondo (?:in cui|dove)\\b|\\bera una notte (?:buia|fredda|piovosa)\\b",
+    "all-a-dream": "\\bera stato (?:solo|tutto) un sogno\\b",
+    "chosen-one": "\\bil prescelto\\b|\\bla prescelta\\b",
+    "nothing-the-same": "\\b(?:niente|nulla) sarebbe (?:più )?stato (?:più )?come prima\\b",
+    "life-lesson-ending": "\\b(?:capì|comprese) che (?:la vita|l'amore|a volte)\\b",
+    "as-you-know": "\\bcome (?:ben )?sai\\b",
+    "stated-feeling": "\\b(?:sentì|provò) una? (?:profond[oa]|immens[oa]|improvvis[oa]|stran[oa]) (?:tristezza|paura|gioia|sollievo|solitudine|pace|rabbia|colpa)\\b"
+  },
+  "habits": [
+    {
+      "name": "not X but Y",
+      "pattern": "\\bnon era\\b[^.;:?!\\n]{1,60}[,;.] ?(?:ma|era)\\b",
+      "per_1000_words": 1.5
+    },
+    {
+      "name": "as if",
+      "pattern": "\\bcome se\\b",
+      "per_1000_words": 4
+    },
+    {
+      "name": "lists of three",
+      "pattern": "\\b\\w+, \\w+ e \\w+\\b",
+      "per_1000_words": 5
+    },
+    {
+      "name": "adverbs in -mente",
+      "pattern": "\\b\\w{3,}mente\\b",
+      "per_1000_words": 12
+    }
+  ],
+  "calques": [
+    {
+      "pattern": "\\brotolò gli occhi\\b",
+      "instead": "alzò gli occhi al cielo"
+    },
+    {
+      "pattern": "\\bscosse la sua testa\\b",
+      "instead": "scosse la testa"
+    },
+    {
+      "pattern": "\\bprese luogo\\b",
+      "instead": "ebbe luogo, successe"
+    }
+  ],
+  "varieties": []
+}

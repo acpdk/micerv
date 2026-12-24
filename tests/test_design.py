@@ -7,7 +7,7 @@ from micerv.design import check_brief, check_outline, check_soul
 
 def test_the_valid_design_passes():
     assert check_brief(valid_brief()) == []
-    assert check_soul(valid_soul()) == []
+    assert check_soul(valid_soul(), "es-ES") == []
     assert check_outline(valid_outline(), 1000) == []
 
 
@@ -26,19 +26,20 @@ def test_target_words_limits():
 def test_a_choice_on_its_own_obvious_list_fails():
     soul = valid_soul()
     soul["decisions"][2]["chosen"] = "  DOS "
-    assert check_soul(soul) == ["soul decision 'ending': the choice is on its own obvious list"]
+    assert check_soul(soul, "es-ES") == [
+        "soul decision 'ending': the choice is on its own obvious list"]
 
 
 def test_four_obvious_options_are_not_enough():
     soul = valid_soul()
     soul["decisions"][0] = {**soul["decisions"][0], "obvious": ["a", "b", "c", "d", "D"]}
-    assert "5 most obvious" in check_soul(soul)[0]
+    assert "5 most obvious" in check_soul(soul, "es-ES")[0]
 
 
 def test_hostile_shapes_are_problems_not_crashes():
     for junk in (None, 3, "x", [], [1], {"a": 1}):
         assert check_soul({"decisions": junk, "voice": junk, "characters": junk,
-                           "allowed_cliches": junk})
+                           "allowed_cliches": junk, "language": junk}, "es-ES")
         assert check_outline({"scenes": junk, "left_open": junk}, 1000)
         assert check_outline({"scenes": [{"id": junk, "opens": junk, "closes": junk}] * 2}, 1000)
         assert check_brief({"soul": junk, "kind": junk, "mode": junk, "target_words": junk})
@@ -83,12 +84,19 @@ def changed(data, path, value):
     (["characters", 0, "habit"], "<habit>", "'habit' is empty"),
     (["decisions", 0, "reason"], "", "'reason' is empty"),
     (["decisions", 0, "id"], "other", "'premise' is missing"),
+    (["language"], {}, "'variety' is empty"),
+    (["language", "dialogue"], "*", "marks that open speech"),
+    (["language", "slang"], [], "'slang' needs 3"),
+    (["language", "slang", 0, "who"], "", "'who' is empty"),
+    (["language", "foreign"], valid_soul()["language"]["foreign"][:4], "'foreign' needs 5"),
+    (["language", "foreign"], valid_soul()["language"]["foreign"][:1] * 5, "'foreign' needs 5"),
+    (["language", "foreign", 0, "instead"], "", "'instead' is empty"),
     (["allowed_cliches"], ["held-breath"], "is an object"),
     (["allowed_cliches"], {"no-such-id": "because"}, "known id"),
     (["allowed_cliches"], {"held-breath": ""}, "known id"),
 ])
 def test_each_part_of_the_soul_is_checked(path, value, expected):
-    assert expected in " ".join(check_soul(changed(valid_soul(), path, value)))
+    assert expected in " ".join(check_soul(changed(valid_soul(), path, value), "es-ES"))
 
 
 @pytest.mark.parametrize(("path", "value", "expected"), [
@@ -108,6 +116,18 @@ def test_each_part_of_the_outline_is_checked(path, value, expected):
     assert expected in " ".join(check_outline(changed(valid_outline(), path, value), 1000))
 
 
-@pytest.mark.parametrize("name", ["kind", "mode", "language"])
+@pytest.mark.parametrize("name", ["kind", "mode"])
 def test_the_brief_takes_only_known_choices(name):
     assert check_brief({**valid_brief(), name: "novel"})[0].startswith(f"work.json: '{name}' must")
+
+
+def test_a_language_without_a_list_brings_a_longer_one():
+    assert "needs 10 phrases" in " ".join(check_soul(valid_soul(), "eu"))
+
+
+def test_the_language_is_any_tag_and_says_its_place_when_it_matters():
+    for tag in ("es-MX", "es-419", "quz", "zh-Hant-TW", "ca-valencia", "it", "yue-HK",
+                "sr-Latn-RS"):
+        assert check_brief({**valid_brief(), "language": tag}) == [], tag
+    for tag in ("es", "pt", "Spanish", "ES", "", None, 3, "es_MX", "../en", 'en-US"'):
+        assert "'language'" in check_brief({**valid_brief(), "language": tag})[0], tag

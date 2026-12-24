@@ -5,7 +5,7 @@ from __future__ import annotations
 from micerv.design import objects
 from micerv.envelope import BadInput
 from micerv.quotes import find, overlap
-from micerv.reader.report import contradictions, forgotten_questions
+from micerv.reader.report import contradictions, foreign_passages, forgotten_questions
 
 
 def _passages(finding: dict) -> list[tuple[str, str]]:
@@ -36,7 +36,7 @@ def score(reading: dict, key: dict, scenes: dict[str, str]) -> dict:
     if reading["final"] is None:
         raise BadInput(f"Reading {reading['id']} is not finished.")
     planted = _planted(key, scenes)
-    findings = contradictions(reading) + forgotten_questions(reading)
+    findings = contradictions(reading) + forgotten_questions(reading) + foreign_passages(reading)
     found, false_alarms = set(), []
     for finding in findings:
         hits = {str(p.get("id")) for p in planted for scene, quote in _passages(finding)
@@ -44,7 +44,8 @@ def score(reading: dict, key: dict, scenes: dict[str, str]) -> dict:
                 and any(overlap(quote, q, scenes[scene]) for q in _quotes(p))}
         found |= hits
         if not hits:
-            false_alarms.append(finding.get("what") or finding.get("question"))
+            false_alarms.append(finding.get("what") or finding.get("question")
+                                or finding.get("why"))
     ids = [str(p.get("id")) for p in planted]
     return {"planted": len(ids), "found": [i for i in ids if i in found],
             "missed": [i for i in ids if i not in found], "false_alarms": false_alarms}
