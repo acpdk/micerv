@@ -51,9 +51,28 @@ nothing yet about Chilean Spanish, Quechua or Yoruba. In a
 [study of 21 Spanish-speaking countries](https://arxiv.org/html/2602.09346v1) the models knew the
 words of Spain best and those of Chile worst.
 
+## The memory on a whole story, 24 December 2026
+
+The first long story made with MiCerv: Spanish of Spain, twelve scenes, about 12,800 words, written,
+noted, read and judged by separate agents. Ten contradictions were planted in the last three scenes
+of a copy, and a new archivist on the `sonnet` model wrote the notes of those three.
+
+| Planted contradiction | Found by the program | Seen only by the archivist |
+|---|---|---|
+| Surname, room, colour of a cardigan, who lent it, a skill, a last conversation | 6 | |
+| A dead woman sits in the church; a debt is paid with another amount | | 2 |
+| A sum owed changes; a kept object is said to be lost | missed | missed |
+
+The program found 6 of 10, with no false alarm among the six it listed. In the unplanted text the
+final notes gave none, and three readings by new readers found no contradiction either. One run, on
+one story, with errors chosen by the model that wrote it.
+
+The story itself showed what the instructions of the archivist lacked: in a story told from memory
+almost no scene had a day, so hours and places were not compared. After the change nine of twelve do.
+
 ## What this does not say
 
-- Three stories, short, by one author, in two languages, and thirteen readings by one model.
+- Four stories by one author, in two languages; every reading is by models of one family.
 - The planted errors were chosen by whoever wrote the story. Subtler ones may pass.
 - The published numbers are lower on harder sets: in
   [FlawedFictions](https://arxiv.org/html/2504.11900v3) the best models matched people (0.76) on

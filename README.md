@@ -81,8 +81,8 @@ a command that does not exist gets the usual help text.
 Version 0.1. It finishes **short stories** (1,000 to 15,000 words) in **any
 language and variety** (`es-MX`, `pt-BR`, `ar-EG`, `quz`...). Spanish, English, Portuguese, French, Italian
 and German also have lists that the program checks. No native speaker has reviewed them yet.
-Articles, novels and scripts are in the [roadmap](docs/roadmap.md), not in the code. No story has
-yet been made with it from start to finish and read by people. A text whose checks all pass holds
+Articles, novels and scripts are in the [roadmap](docs/roadmap.md), not in the code. One
+story of about 12,800 words has been made with it, and no person has read it yet. A text whose checks all pass holds
 together; that it is good is for its readers to say. Every known gap is in
 [Known debt](docs/debt.md).
 

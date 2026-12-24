@@ -30,18 +30,21 @@ characters or more). Names, values and summaries go in the language of the work.
   photograph or on the telephone, nor a body.
 - "when": {"day", "from", "to", "weekday", "quote"}, or null when the text does not let you know
   the day. "day" is a date ("1987", "1987-03", "1987-03-14") or, in a story without dates, the
-  number of the day counted from the first scene ("1", "2"). Work it out from what the text says
-  ("the next morning"). Leave out "from", "to" (hours like "09:30") and "weekday" ("monday")
-  unless the text says them.
+  number of the day counted from the first scene ("1", "2"). Date what is told, not the moment it
+  is told from: a scene of memories has the day remembered. Work it out from what the text says
+  ("the next morning") and from "days", the days of the other scenes: one that goes on from a
+  dated scene has its day too, and the quote is what shows it goes on. Leave out "from", "to"
+  (hours like "09:30") and "weekday" ("monday") unless the text says them.
 - "facts": [{"subject", "attribute", "value", "quote"}]. Everything a later scene could
   contradict: ages, dates, kinship, names, jobs, bodies (which hand, which leg), objects and who
   has them, amounts, distances, where a place is, habits, what someone has never done. Not what
   passes by itself: the weather, a mood, where someone is standing. "subject" is a known one,
   spelt as given. Use the "attribute" that the subject already has for that matter, and the same
   "value" when it has not changed. An attribute holds one value: with two brothers, write
-  "brother Luis" and "brother Pedro". Three attributes are calculated with, so write them like
-  this: "age" (a whole number, only when the text gives it exactly, not "about forty"), "born"
-  and "died" (a date). Add "on" (a date) when the fact is about another time than the scene ("in
+  "brother Luis" and "brother Pedro". For an object that somebody carries, also write where it
+  comes from the first time it is seen, if the text says it. Three attributes are calculated
+  with, so write them like this: "age" (a whole number, only when the text gives it exactly, not
+  "about forty"), "born" and "died" (a date). Add "on" (a date) when the fact is about another time than the scene ("in
   1960 she was 12"). Add "change" (how the story tells it) only when a value is different from
   the one known because time or something in the story changed it, also when this scene happens
   earlier and it was different then. If the text just contradicts itself, write both values and
@@ -50,7 +53,7 @@ characters or more). Names, values and summaries go in the language of the work.
 - "new_subjects": people, places and things of this scene that are not known yet and matter
   later.
 - "learns": [{"who", "what", "quote"}], for each person who finds out here one of the secrets
-  given. "what" is its id.
+  given, or of whom the text tells here that they had found it out off the page. "what" is its id.
 - "acts_on": [{"who", "what", "quote"}], for each person who says or does here something that
   only someone who knows that secret would.
 - "opens" and "closes": [{"id", "quote"}]: where the text makes the reader ask, and where it
