@@ -55,7 +55,8 @@ exception: it proves the voice once, and later edits belong to the full reading.
 | Check | Where |
 |---|---|
 | Lint, guarantees, file size (500 lines), skills against the code, tests | `ci-fast` |
-| Tests on Linux, Windows and macOS, the built package, dependency audit | `ci-full`, each night too |
+| Tests on Linux and Windows, the built package, dependency audit | `ci-full` |
+| Tests on macOS too | `ci-full` on `main` and each night, not on pull requests |
 | The sign-off of a person | `ci-fast`, on pull requests |
 | Minimum of outside pull requests | `contribution-gate` |
 | Supply chain of the repository | `scorecard` |
