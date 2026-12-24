@@ -7,6 +7,7 @@ import json
 import os
 import re
 import stat
+import time
 import uuid
 from pathlib import Path
 
@@ -20,6 +21,7 @@ STATE_DIR = ".micerv"
 SCENE_ID = re.compile(r"[0-9]{2,3}-[a-z0-9]+(?:-[a-z0-9]+)*")
 RECORD_ID = re.compile(r"[a-z][0-9]{3,6}")
 MAX_FILE_BYTES = 5_000_000
+CLAIM_ATTEMPTS, CLAIM_WAIT_SECONDS = 50, 0.02
 
 
 def find_root(start: Path) -> Path | None:
@@ -119,9 +121,7 @@ def _save_new(folder: Path, record_id: str, data: dict) -> bool:
         raise BadInput(f"There are no ids left in {folder}.")
     _make_real_folder(folder)
     path, claim = folder / f"{record_id}.json", folder / f"{record_id}.claim"
-    try:
-        claim.touch(exist_ok=False)
-    except FileExistsError:
+    if not _claim(claim):
         return False
     try:
         if path.exists():
@@ -130,6 +130,21 @@ def _save_new(folder: Path, record_id: str, data: dict) -> bool:
         return True
     finally:
         claim.unlink(missing_ok=True)
+
+
+def _claim(path: Path) -> bool:
+    """Create the file, or say that another process has it."""
+    for _ in range(CLAIM_ATTEMPTS):
+        try:
+            path.touch(exist_ok=False)
+            return True
+        except FileExistsError:
+            return False
+        except PermissionError as error:
+            # Windows answers this while another process is deleting the file.
+            refused = error
+            time.sleep(CLAIM_WAIT_SECONDS)
+    raise refused
 
 
 def record_path(folder: Path, record_id: str) -> Path:

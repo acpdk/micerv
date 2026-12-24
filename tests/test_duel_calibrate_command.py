@@ -113,7 +113,8 @@ def test_the_command_gets_the_step_and_a_correction():
 
 
 @pytest.mark.parametrize(("script", "reason"), [("import sys; sys.exit(3)", "exit 3"),
-                                                ("print('no')", "after 3 attempts")])
+                                                ("print('no')", "holds no JSON object"),
+                                                ("print('} {')", "after 3 attempts")])
 def test_a_command_that_fails_or_never_answers_well_stops(script, reason):
     with pytest.raises(BadInput, match=reason):
         command.answer_step(python(script), {}, lambda _: None)

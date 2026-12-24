@@ -223,12 +223,19 @@ def test_a_trial_that_fails_reports_the_text_as_it_is_now(text):
 
 
 BAD_QUOTE = "esto no está escrito"
+AGE_JUMPS = {"what": "Her age jumps.", "scene": "02-the-wardrobe", "quote": "cumple trece años",
+             "scene_before": "01-the-key", "quote_before": "Marta tiene doce años"}
 
 
 @pytest.mark.parametrize(("position", "changes", "expected"), [
     (0, {"opens": [{"id": "q", "question": "Why?", "quote": BAD_QUOTE}]}, "'q': the quote"),
     (0, {"opens": first_note()["opens"] * 2}, "give it a new id"),
+    (0, {"opens": [{"id": "", "question": "Why?", "quote": "una llave de cobre"}]}, "a new id"),
+    (0, {"opens": [{"id": "q", "question": "", "quote": "una llave de cobre"}]}, "is empty"),
+    (0, {"weakest": {"quote": SCENE_1[:30], "why": ""}}, "'weakest' needs"),
     (1, {"opens": first_note()["opens"]}, "give it a new id"),
+    (1, {"contradictions": [{**AGE_JUMPS, "what": ""}]}, "'what' is empty"),
+    (1, {"contradictions": [{**AGE_JUMPS, "quote": BAD_QUOTE}]}, "contradiction 1: the quote"),
     (1, {"closes": [{"id": "door", "quote": BAD_QUOTE}]}, "closes 'door': the quote"),
     (1, {"closes": [{"id": "window", "quote": "abre el armario"}]}, "not an open question"),
     (1, {"contradictions": [{"what": "x", "scene": "02-the-wardrobe", "quote": "cumple trece años",
@@ -236,6 +243,11 @@ BAD_QUOTE = "esto no está escrito"
      "the earlier side"),
     (2, {"conflicts": [{"id": "c1", "verdict": "maybe", "why": "x"}]}, "'verdict' is one of"),
     (2, {"conflicts": final_note()["conflicts"] * 2}, "one verdict each"),
+    (2, {"conflicts": [{"id": "c1", "verdict": "change", "why": ""}]}, "'verdict' is one of"),
+    (2, {"conflicts": [*final_note()["conflicts"], {"id": "c9", "verdict": "same", "why": "x"}]},
+     "'c9' does not exist"),
+    (2, {"contradictions": [{**AGE_JUMPS, "quote": BAD_QUOTE}]}, "contradiction 1: the quote"),
+    (2, {"ending": {"earned": True, "why": "", "quote": "dentro solo hay otra"}}, "'ending' needs"),
     (2, {"ending": {"earned": True, "why": "x", "quote": BAD_QUOTE}}, "ending: the quote"),
 ])
 def test_each_part_of_a_note_is_checked(text, position, changes, expected):
@@ -244,6 +256,21 @@ def test_each_part_of_a_note_is_checked(text, position, changes, expected):
     with pytest.raises(BadInput) as refused:
         session.add_note(text, reading, makers[position](**changes))
     assert expected in " ".join(refused.value.problems)
+
+
+def test_two_contradictions_of_the_same_scenes_are_both_reported(text):
+    other = {**AGE_JUMPS, "what": "Another key.", "quote": "dentro solo hay otra llave",
+             "quote_before": "una llave de cobre"}
+    assert len(problems_of(text, first_note(), second_note(contradictions=[AGE_JUMPS, other]),
+                           final_note())) == 2
+
+
+def test_only_finished_readings_of_the_same_kind_count(text):
+    read_all(text, first_note(), second_note())
+    read_all(text, first_note(), final_note(conflicts=[]), trial=True)
+    assert "no fresh reader" in report.verdict_problems(text, text_hash(SCENES), False)[0]
+    with pytest.raises(BadInput, match="not finished"):
+        problems_of(text, first_note())
 
 
 def test_a_finished_reading_takes_no_more_notes(text):
