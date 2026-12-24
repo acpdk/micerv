@@ -1,0 +1,11 @@
+{
+  "name": "micerv",
+  "owner": {"name": "MiCerv"},
+  "plugins": [
+    {
+      "name": "micerv",
+      "source": "./",
+      "description": "MiCerv's skills, agents and hooks. They need the micerv command: uv tool install git+https://github.com/acpdk/micerv"
+    }
+  ]
+}

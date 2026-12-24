@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/acpdk/micerv/security/advisories/new
+    about: Report security issues privately, not as public issues.
+  - name: Ask a question or propose an idea
+    url: https://github.com/acpdk/micerv/discussions
+    about: Questions, ideas and show-and-tell.

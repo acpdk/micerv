@@ -1,0 +1,18 @@
+MiCerv
+Copyright 2026 Ivan Martinez
+
+MiCerv was created by Ivan Martinez, who leads the project
+(https://github.com/acpdk/micerv).
+
+Sponsors who make MiCerv possible
+---------------------------------
+None yet.
+
+MiCerv follows the approach of ForjIA (https://github.com/acpdk/forjia),
+by the same author, and part of its list of clichés comes from it. The
+contribution checks in .github/scripts come from adkos
+(https://github.com/adkosdev/adkos), also by the same author. Both are
+licensed under the Apache License, Version 2.0.
+
+Section 4(d) of the Apache License, Version 2.0 asks that derived works that
+are distributed keep these attribution notices.

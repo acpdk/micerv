@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "micerv"
+version = "0.1.0"
+description = "Write literature with AI: soul first, enforced steps and a reader bot that proves its findings with quotes."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+micerv = "micerv.cli:main"
+
+[dependency-groups]
+dev = ["pip-audit", "pytest", "ruff"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/micerv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "scripts"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]

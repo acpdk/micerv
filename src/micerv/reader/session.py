@@ -1,0 +1,128 @@
+"""One reading: scene by scene, in order, with no access to the plan, bound to the exact text."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from pathlib import Path
+
+from micerv.envelope import BadInput
+from micerv.reader import ledger
+from micerv.reader.notes import final_note_problems, scene_note_problems
+from micerv.work import (
+    STATE_DIR,
+    create_record,
+    read_object,
+    read_scenes,
+    record_path,
+    text_hash,
+    write_object,
+)
+
+READINGS = f"{STATE_DIR}/readings"
+MAX_SCENES = 200
+
+SCENE_TASK = (
+    "You are a demanding reader, not the author. You know nothing but this scene and your own "
+    "notes. Read it and answer with one JSON object with these keys. "
+    "scene: the scene id. "
+    "facts: every checkable fact the scene states (names, ages, dates, hours, places, objects "
+    "and who has them, injuries, weather, what each person knows, family ties), as {subject, "
+    "attribute, value, quote}; when a fact is about something in your notes, reuse exactly the "
+    "same subject and attribute words. "
+    "opens: questions the scene makes you want answered, as {id, question, quote}, with a short "
+    "new id. closes: questions of your notes it answers, as {id, quote}. "
+    "contradictions: places where the scene cannot be true together with something you read "
+    "before, as {what, scene, quote, scene_before, quote_before}; a lie, a change the story "
+    "tells or a mystery is not one. "
+    "tension: 0 to 100, how much you need to know what comes next. keep_reading: true or false, "
+    "honestly. weakest: {quote, why}, the weakest passage. "
+    "Copy every quote word for word from the text, 12 characters or more. Use [] for none."
+)
+FINAL_TASK = (
+    "You have finished reading. Answer with one JSON object with these keys. "
+    "conflicts: one {id, verdict, why} for each conflict listed: 'error' when both cannot be "
+    "true, 'change' when the story tells the change, 'same' when both say the same thing. "
+    "open_questions: one {id, verdict, why} for each question listed: 'forgotten' when the "
+    "text drops it, 'deliberate' when it is left open with intent. "
+    "contradictions: any others you see now with the whole text in mind, as {what, scene, "
+    "quote, scene_before, quote_before}. "
+    "ending: {earned, why, quote}: earned is true when the ending follows from what came "
+    "before and you did not see it coming word for word; quote the last scene. "
+    "Copy every quote word for word. Use [] for none."
+)
+
+
+def start(root: Path, text_dir: Path, reader: str, trial: bool) -> dict:
+    scenes = read_scenes(text_dir)
+    if trial:
+        scenes = dict(list(scenes.items())[:1])
+    if not scenes:
+        raise BadInput(f"There are no scenes in {text_dir}.")
+    if len(scenes) > MAX_SCENES:
+        raise BadInput(f"A reading holds at most {MAX_SCENES} scenes; this text has {len(scenes)}.")
+    resolved = text_dir.resolve()
+    inside = resolved.is_relative_to(root.resolve())
+    session = {"format": 1, "reader": reader, "trial": trial,
+               "started": datetime.now(UTC).isoformat(timespec="seconds"),
+               "text": resolved.relative_to(root.resolve()).as_posix() if inside
+               else str(resolved),
+               "scenes": list(scenes), "text_hash": text_hash(scenes), "notes": [], "final": None}
+    return {"id": create_record(root / READINGS, "r", session), "scenes": list(scenes)}
+
+
+def load(root: Path, session_id: str) -> dict:
+    return read_object(record_path(root / READINGS, session_id))
+
+
+def current_scenes(root: Path, session: dict) -> dict[str, str]:
+    """The text of the session's scenes as it is now."""
+    scenes = read_scenes(root / session["text"])
+    return {i: text for i, text in scenes.items() if i in session["scenes"]} \
+        if session["trial"] else scenes
+
+
+def _unchanged_scenes(root: Path, session: dict) -> dict[str, str]:
+    scenes = current_scenes(root, session)
+    if text_hash(scenes) != session["text_hash"]:
+        raise BadInput(f"The text changed after reading {session['id']} started. Start a new one.")
+    return scenes
+
+
+def next_step(root: Path, session_id: str) -> dict:
+    session = load(root, session_id)
+    scenes, notes = _unchanged_scenes(root, session), session["notes"]
+    if session["final"] is not None:
+        return {"step": "done"}
+    if len(notes) < len(session["scenes"]):
+        scene = session["scenes"][len(notes)]
+        return {"step": "scene", "task": SCENE_TASK, "scene": scene,
+                "notes_so_far": {"facts": ledger.facts(notes),
+                                 "open_questions": list(ledger.open_questions(notes).values())},
+                "text": scenes[scene]}
+    questions = [] if session["trial"] else list(ledger.open_questions(notes).values())
+    return {"step": "final", "task": FINAL_TASK, "conflicts": ledger.conflicts(notes),
+            "open_questions": questions, "facts": ledger.facts(notes),
+            "last_scene": scenes[session["scenes"][-1]]}
+
+
+def add_note(root: Path, session_id: str, note: dict) -> str:
+    """Save the note of the current step and return the step that follows."""
+    session = load(root, session_id)
+    scenes, notes = _unchanged_scenes(root, session), session["notes"]
+    if session["final"] is not None:
+        raise BadInput(f"Reading {session_id} is finished.")
+    pending = ledger.open_questions(notes)
+    if len(notes) < len(session["scenes"]):
+        scene = session["scenes"][len(notes)]
+        read = {i: scenes[i] for i in session["scenes"][:len(notes) + 1]}
+        problems = scene_note_problems(note, scene, read, set(pending),
+                                       ledger.used_questions(notes))
+        notes.append(note)
+    else:
+        conflicts = {c["id"] for c in ledger.conflicts(notes)}
+        problems = final_note_problems(note, scenes, conflicts, set(pending), session["trial"])
+        session["final"] = note
+    if problems:
+        raise BadInput("The note was not saved. Fix it and send it again.", problems)
+    write_object(record_path(root / READINGS, session_id), session)
+    return next_step(root, session_id)["step"]
