@@ -125,8 +125,8 @@ def _fact_problems(where: str, fact: dict) -> list[str]:
     if attribute == AGE and not (value.isdecimal() and value.isascii() and
                                  len(value) <= len(str(MAX_AGE)) and int(value) <= MAX_AGE):
         problems.append(f"{where}: an 'age' is a whole number of years")
-    if attribute == BORN and not moments.is_dated(value) or \
-            attribute == DIED and not moments.is_day(value):
+    if (attribute == BORN and not moments.is_dated(value)) or \
+            (attribute == DIED and not moments.is_day(value)):
         problems.append(f"{where}: '{attribute}' is a date like 1931 or 1931-05-02")
     if "on" in fact and not moments.is_day(fact["on"]):
         problems.append(f"{where}: 'on' is the day the fact is about, like 1960 or 1960-07-01")
