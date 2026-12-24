@@ -44,12 +44,12 @@ characters or more). Names, values and summaries go in the language of the work.
   "brother Luis" and "brother Pedro". For an object that somebody carries, also write where it
   comes from the first time it is seen, if the text says it. Three attributes are calculated
   with, so write them like this: "age" (a whole number, only when the text gives it exactly, not
-  "about forty"), "born" and "died" (a date). Add "on" (a date) when the fact is about another time than the scene ("in
-  1960 she was 12"). Add "change" (how the story tells it) only when a value is different from
-  the one known because time or something in the story changed it, also when this scene happens
-  earlier and it was different then. If the text just contradicts itself, write both values and
-  no "change": finding that is your job. What a character lies about or gets wrong is not a
-  fact.
+  "about forty"), "born" and "died" (a date). Add "on" (a date) when the fact is about another
+  time than the scene ("in 1960 she was 12"). Add "change" (how the story tells it) only when a
+  value is different from the one known because time or something in the story changed it, also
+  when this scene happens earlier and it was different then. If the text just contradicts itself,
+  write both values and no "change": finding that is your job. What a character lies about or
+  gets wrong is not a fact.
 - "new_subjects": people, places and things of this scene that are not known yet and matter
   later.
 - "learns": [{"who", "what", "quote"}], for each person who finds out here one of the secrets
