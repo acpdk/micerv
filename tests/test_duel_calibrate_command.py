@@ -77,6 +77,15 @@ def test_calibration_counts_found_missed_and_invented(text):
         "planted": 2, "found": ["age"], "missed": ["lost"], "false_alarms": ["invented"]}
 
 
+def test_calibration_refuses_a_wrong_key_and_an_open_reading(text):
+    reading = finished_reading(text, [])
+    lost = {"planted": [{"id": "x", "scene": "01-the-key", "quote": "esto no está escrito"}]}
+    with pytest.raises(BadInput, match="not in its scene"):
+        calibrate.score(reading, lost, SCENES)
+    with pytest.raises(BadInput, match="not finished"):
+        calibrate.score({**reading, "final": None}, lost, SCENES)
+
+
 def test_every_calibration_key_quotes_its_planted_text_and_not_the_clean_one():
     keys = list(CALIBRATION.glob("*/key.json"))
     assert keys

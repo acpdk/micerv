@@ -81,6 +81,7 @@ def changed(data, path, value):
     (["characters"], [], "'characters' is empty"),
     (["characters"], ["Marta"], "list of objects"),
     (["characters", 0, "habit"], "<habit>", "'habit' is empty"),
+    (["decisions", 0, "reason"], "", "'reason' is empty"),
     (["decisions", 0, "id"], "other", "'premise' is missing"),
     (["allowed_cliches"], ["held-breath"], "is an object"),
     (["allowed_cliches"], {"no-such-id": "because"}, "known id"),
@@ -99,8 +100,14 @@ def test_each_part_of_the_soul_is_checked(path, value, expected):
     (["scenes", 0, "words"], 10 ** 400, "whole number"),
     (["scenes", 0, "words"], 0, "whole number"),
     (["scenes", 0, "opens"], [], "opens no question"),
+    (["scenes", 0, "opens", 0, "question"], "", "'question' is empty"),
     (["scenes", 1, "opens"], ["who closed it?"], "list of objects"),
     (["scenes", 1, "closes"], "door", "list of question ids"),
 ])
 def test_each_part_of_the_outline_is_checked(path, value, expected):
     assert expected in " ".join(check_outline(changed(valid_outline(), path, value), 1000))
+
+
+@pytest.mark.parametrize("name", ["kind", "mode", "language"])
+def test_the_brief_takes_only_known_choices(name):
+    assert check_brief({**valid_brief(), name: "novel"})[0].startswith(f"work.json: '{name}' must")

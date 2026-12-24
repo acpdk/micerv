@@ -68,6 +68,7 @@ def test_a_whole_work_walks_every_stage(work, monkeypatch, capsys):
     assert current(work) == "trial"
     read(work, trial=True)
     assert current(work) == "draft"
+    assert not tool(work, file_path=str(work / "text/02-the-wardrobe.md"))
     write_scenes(work, {"02-the-wardrobe": full_text(SECOND)})
     assert current(work) == "reading"
     assert main(["export"]) == 1
@@ -77,6 +78,9 @@ def test_a_whole_work_walks_every_stage(work, monkeypatch, capsys):
     assert current(work) == "delivery"
     assert main(["export"]) == 0
     assert current(work) is None
+    assert stop(work) == ""
+    assert "every stage" in hooks.run("SessionStart", json.dumps({"cwd": str(work)}))
+    assert main(["flow", "next"]) == 0
     assert (work / "build/la-llave-el-armario.epub").is_file()
     write_scenes(work, {"02-the-wardrobe": full_text(SECOND) + "Fin."})
     assert current(work) == "reading"
@@ -184,6 +188,7 @@ def test_a_scene_in_another_encoding_can_be_written_again(work):
 def test_the_work_json_of_another_program_is_not_a_work(tmp_path):
     write_json(tmp_path / "work.json", {"jobs": []})
     assert not tool(tmp_path, file_path=str(tmp_path / "text/util.py"))
+    assert not tool(tmp_path, command="rm -r .micerv/x")
     assert hooks.run("SessionStart", json.dumps({"cwd": str(tmp_path)})) == ""
 
 
@@ -232,6 +237,13 @@ def test_a_guided_work_and_the_kickoff_are_never_held(work):
     assert stop(work) == ""
     write_json(work / "work.json", {"kind": "short-story", "mode": "one-shot"})
     assert stop(work) == ""
+
+
+def test_a_missing_file_is_named(work):
+    (work / "docs/outline.json").unlink()
+    assert stages.evaluate(stages.load(work))[1] == ["docs/outline.json does not exist"]
+    write_json(work / "docs/outline.json", valid_outline())
+    assert stages.evaluate(stages.load(work))[1] == ["text/01-the-key.md does not exist"]
 
 
 def test_hooks_say_nothing_outside_a_work_and_never_crash(tmp_path):
