@@ -7,20 +7,24 @@ import re
 import shutil
 import socket
 import subprocess
+import time
 from html.parser import HTMLParser
-from urllib.error import URLError
-from urllib.parse import urlsplit
+from http.client import HTTPException
+from urllib.parse import quote, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from micerv.envelope import BadInput
 
-TIMEOUT_SECONDS = 30
+TIMEOUT_SECONDS, TOTAL_SECONDS = 30, 120
+READ_BYTES = 65_536
 PDF_SECONDS = 60
 MAX_DOWNLOAD_BYTES = 20_000_000
 MIN_PAGE_CHARS = 200  # less is a cookie wall or a page that a script fills in
 HIDDEN_TAGS = frozenset(("script", "style", "noscript", "template", "svg", "nav", "footer"))
 INLINE_TAGS = frozenset(("a", "abbr", "b", "bdi", "cite", "code", "em", "i", "mark", "q", "s",
                          "small", "span", "strong", "sub", "sup", "time", "u", "wbr"))
+INNER_NAMES = frozenset(("localhost", "local", "internal", "lan", "home", "corp", "intranet"))
+NAT64 = int(ipaddress.ip_address("64:ff9b::"))
 CELL_TAGS = frozenset(("td", "th"))
 CHARSET = re.compile(rb"<meta[^>]{0,200}?charset=[\"']?([\w-]{1,40})", re.IGNORECASE)
 BY_HAND = "Save its text in a file and use `micerv source add FILE --url URL --title TITLE`."
@@ -30,27 +34,33 @@ class _Words(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.title, self.parts = "", []
-        self._hidden, self._in_title = [], False
+        self._hidden, self._depth, self._in_title = None, 0, False
 
     def handle_starttag(self, tag: str, attrs: list) -> None:
-        if tag in HIDDEN_TAGS:
-            self._hidden.append(tag)
+        if self._hidden:
+            self._depth += tag == self._hidden
+        elif tag in HIDDEN_TAGS:
+            self._hidden, self._depth = tag, 1
         elif tag == "title":
             self._in_title = True
         elif tag not in INLINE_TAGS:
             self.parts.append(" " if tag in CELL_TAGS else "\n")
 
+    def handle_startendtag(self, tag: str, attrs: list) -> None:
+        if tag not in HIDDEN_TAGS:
+            super().handle_startendtag(tag, attrs)
+
     def handle_endtag(self, tag: str) -> None:
-        if tag in self._hidden:
-            # A tag left open inside this one ends with it.
-            del self._hidden[len(self._hidden) - 1 - self._hidden[::-1].index(tag):]
+        if self._hidden:
+            self._depth -= tag == self._hidden
+            self._hidden = self._hidden if self._depth else None
         elif tag == "title":
             self._in_title = False
         elif tag not in INLINE_TAGS:
             self.parts.append(" " if tag in CELL_TAGS else "\n")
 
     def handle_data(self, data: str) -> None:
-        if self._in_title and not self._hidden:
+        if self._in_title:
             self.title += data
         elif not self._hidden:
             self.parts.append(data)
@@ -78,26 +88,38 @@ def words_of_pdf(content: bytes) -> str:
     return re.sub(r"(?<=[^\W\d_])-\n(?=[^\W\d_])", "", done.stdout.decode("utf-8", "replace"))
 
 
-def check_url(url: str) -> None:
-    """An agent chooses the address, so it must not reach the person's own machine or network."""
+def check_form(url: str) -> str:
+    """The host of an address that may be written down as a source."""
     try:
         parts = urlsplit(url)
-        host, port = parts.hostname, parts.port
+        host, _ = parts.hostname, parts.port
     except ValueError as error:
         raise BadInput(f"{url} is not an address: {error}") from error
     if parts.scheme not in ("http", "https") or not host or parts.username is not None:
         raise BadInput(f"{url} must be an http or https address, without a user or password.")
+    return host.rstrip(".")
+
+
+def check_url(url: str) -> None:
+    """An agent chooses the address, so it must not reach the person's own machine or network."""
+    host = check_form(url)
     try:
-        found = {str(item[4][0]) for item in socket.getaddrinfo(host, port or 443)}
+        found = {str(item[4][0]) for item in socket.getaddrinfo(host, None)}
+        public = all(map(_is_public, found))
     except (OSError, UnicodeError):
-        found = {host}  # behind a proxy the names may resolve only there
-    for address in found:
-        try:
-            public = ipaddress.ip_address(address.split("%")[0]).is_global
-        except ValueError:
-            public = host != "localhost" and not host.endswith((".local", ".localhost"))
-        if not public:
-            raise BadInput(f"{url} is inside this computer or its network. {BY_HAND}")
+        # Behind a proxy the names may resolve only there: then the name itself must be public.
+        last = host.rpartition(".")[2]
+        public = "." in host and not last.isdigit() and not last.startswith("0x") \
+            and last not in INNER_NAMES and not host.endswith(".home.arpa")
+    if not public:
+        raise BadInput(f"{url} is inside this computer or its network. {BY_HAND}")
+
+
+def _is_public(address: str) -> bool:
+    ip = ipaddress.ip_address(address.partition("%")[0])
+    if ip.version == 6 and (int(ip) >> 32 in (0, NAT64 >> 32) or ip.ipv4_mapped):
+        ip = ipaddress.ip_address(int(ip) & 0xFFFFFFFF)  # an IPv4 address written as IPv6
+    return ip.is_global and not ip.is_multicast
 
 
 class _CheckedRedirects(HTTPRedirectHandler):
@@ -106,16 +128,45 @@ class _CheckedRedirects(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+def _in_ascii(url: str) -> str:
+    """The address as the network wants it: /wiki/España is typed like that and sent otherwise."""
+    parts = urlsplit(url)
+    host = parts.hostname.encode("idna").decode("ascii") if not parts.netloc.isascii() \
+        else parts.netloc
+    if not parts.netloc.isascii() and parts.port:
+        host += f":{parts.port}"
+    return urlunsplit((parts.scheme, host, quote(parts.path, safe="/%:@!$&'()*+,;=~"),
+                       quote(parts.query, safe="/%:@!$&'()*+,;=~?"), ""))
+
+
 def _download(url: str) -> tuple[bytes, str, str | None]:
-    request = Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; micerv)",
-                                    "Accept": "text/html,application/pdf,text/plain,*/*;q=0.5"})
     try:
+        request = Request(_in_ascii(url), headers={
+            "User-Agent": "Mozilla/5.0 (compatible; micerv)", "Accept-Encoding": "identity",
+            "Accept": "text/html,application/pdf,text/plain,*/*;q=0.5"})
         with build_opener(_CheckedRedirects).open(request, timeout=TIMEOUT_SECONDS) as answer:
-            content = answer.read(MAX_DOWNLOAD_BYTES + 1)
-            return content, answer.headers.get_content_type(), answer.headers.get_content_charset()
-    except (URLError, OSError, ValueError) as error:
-        raise BadInput(f"Cannot download {url}: {error}. If you can open it another way: "
-                       f"{BY_HAND}") from error
+            headers, content = answer.headers, _read_in_time(answer, url)
+    except (HTTPException, OSError, ValueError) as error:
+        raise BadInput(f"Cannot download {url}: {error or type(error).__name__}. If you can open "
+                       f"it another way: {BY_HAND}") from error
+    if headers.get("Content-Encoding", "identity").lower() != "identity":
+        raise BadInput(f"{url} comes compressed, although it was asked not to. {BY_HAND}")
+    length = headers.get("Content-Length", "")
+    if length.isdecimal() and len(content) < int(length):
+        raise BadInput(f"{url} was cut before its end. Try again.")
+    return content, headers.get_content_type(), headers.get_content_charset()
+
+
+def _read_in_time(answer, url: str) -> bytes:
+    """The timeout of a socket is for each read; this one is for all of them."""
+    deadline, content = time.monotonic() + TOTAL_SECONDS, bytearray()
+    while piece := answer.read1(READ_BYTES):
+        content += piece
+        if len(content) > MAX_DOWNLOAD_BYTES:
+            raise BadInput(f"{url} is larger than {MAX_DOWNLOAD_BYTES} bytes. {BY_HAND}")
+        if time.monotonic() > deadline:
+            raise BadInput(f"{url} takes more than {TOTAL_SECONDS} seconds. {BY_HAND}")
+    return bytes(content)
 
 
 def _decoded(content: bytes, charset: str | None) -> str:
@@ -132,8 +183,6 @@ def fetch(url: str) -> tuple[str, str]:
     """The title and the text at an address."""
     check_url(url)
     content, kind, charset = _download(url)
-    if len(content) > MAX_DOWNLOAD_BYTES:
-        raise BadInput(f"{url} is larger than {MAX_DOWNLOAD_BYTES} bytes. {BY_HAND}")
     if kind == "application/pdf" or content.startswith(b"%PDF-"):
         title, text = "", words_of_pdf(content)
     elif kind in ("text/html", "application/xhtml+xml"):

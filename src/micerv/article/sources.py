@@ -8,14 +8,14 @@ from pathlib import Path
 
 from micerv.design import is_filled, objects
 from micerv.envelope import BadInput
-from micerv.quotes import find_normalised, normalise
+from micerv.quotes import MIN_QUOTE_CHARS, find_normalised, normalise
 from micerv.work import STATE_DIR, create_record, read_object, record_path, records
 
 SOURCES = f"{STATE_DIR}/sources"
 MAX_SOURCES = 100
 MAX_SOURCE_CHARS = 1_000_000
 MAX_PASSAGES, PASSAGE_CHARS, READ_CHARS = 8, 600, 8_000
-DOWNLOADED, BY_HAND = "downloaded", "by hand"
+DOWNLOADED, BY_HAND, EXCERPT = "downloaded", "by hand", "by hand, only a part"
 AUTHOR = "author"  # what the person saw or did, from work.json
 
 
@@ -50,13 +50,13 @@ class Library:
         self._folder, self._ready = root / SOURCES, {}
         said = [s for s in first_hand if is_filled(s)] if isinstance(first_hand, list) else []
         if said:
-            self._ready[AUTHOR] = normalise("\n".join(said))
+            self._ready[AUTHOR] = _quotable("\n".join(said))
 
     def text(self, source_id: str) -> str | None:
         """Normalised, or None when there is no such source."""
         if source_id not in self._ready:
             try:
-                self._ready[source_id] = normalise(
+                self._ready[source_id] = _quotable(
                     str(read_object(record_path(self._folder, source_id))["text"]))
             except BadInput:
                 self._ready[source_id] = None
@@ -71,10 +71,16 @@ class Library:
             source_id = str(item.get("source"))
             if (text := self.text(source_id)) is None:
                 problems.append(f"{where}: there is no source '{source_id}'")
-            elif not find_normalised(item.get("quote"), text):
-                problems.append(f"{where}: the quote is not in {source_id} word for word (at "
-                                "least 12 characters)")
+            elif not find_normalised(_quotable(str(item.get("quote"))), text):
+                problems.append(f"{where}: the quote is not in {source_id} word for word, or "
+                                f"has fewer than {MIN_QUOTE_CHARS} characters; take the words "
+                                "around it too")
         return problems
+
+
+def _quotable(text: str) -> str:
+    """A page saved as Markdown has marks of bold that nobody copies."""
+    return normalise(text.replace("**", ""))
 
 
 def _plain(text: str) -> str:

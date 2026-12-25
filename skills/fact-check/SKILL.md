@@ -31,14 +31,15 @@ plausible sentence is the dangerous one. The outcome is a note for each part, ti
    - `unsupported` → find a source (`article-research`) or take it out.
 4. A changed part is checked again, whole, by another new checker. To dispute a finding, have a new
    one read that part (`micerv verify next --part ID`) without telling it why.
-5. A **warning** says that only somebody who tells it supports a claim. Look for who measured it.
+5. A **warning** says that a claim rests on somebody who tells it: look for who measured it. Or on the
+   person's own word: read it to them, because an agent could have written it in `work.json`.
 
 ## What the program does and does not see
 
 | It refuses | It cannot see |
 |---|---|
-| A sentence in neither list | That the quote does not mean what the claim says |
-| A quote that is not in the article or the source | That the source is wrong or not worth trusting |
+| A sentence without its claims or the reason it has none | That a sentence has one more claim that nobody listed, or that the quote does not mean what the claim says |
+| A quote that is not in the source | That the source is wrong or not worth trusting |
 | A number that the evidence does not hold, without its sum | A sum that is wrong |
 | Quotation marks around words that nobody said, without saying they are translated | A fair quote out of its context |
 

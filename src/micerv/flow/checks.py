@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from micerv import design, export, guardian, prose
+from micerv.article.sentences import plain
 from micerv.flow.files import Work
 from micerv.language import count_words
 from micerv.reader import report
@@ -17,12 +18,13 @@ def check_brief(work: Work) -> list[str]:
 
 
 def scene_problems(work: Work, scene_ids: list[str]) -> list[str]:
+    counted = {i: plain(t) for i, t in work.scenes.items()} if work.is_article else work.scenes
     problems, searched = [], {}
     for scene_id in scene_ids:
         if scene_id not in work.scenes:
             problems.append(f"{TEXT_DIR}/{scene_id}.md does not exist")
             continue
-        planned, words = work.planned()[scene_id], count_words(work.scenes[scene_id])
+        planned, words = work.planned()[scene_id], count_words(counted[scene_id])
         if abs(words - planned) > SCENE_WORDS_TOLERANCE * planned:
             problems.append(f"{scene_id}: {words} words; the plan says {planned}, give or take "
                             f"{SCENE_WORDS_TOLERANCE:.0%}")
@@ -37,11 +39,11 @@ def extra_scenes(work: Work) -> list[str]:
 
 
 def check_reading(work: Work) -> list[str]:
-    return report.verdict_problems(work.root, text_hash(work.scenes), trial=False)
+    return report.verdict_problems(work.root, text_hash(work.judged), trial=False)
 
 
 def check_guardian(work: Work) -> list[str]:
-    return guardian.standing_problems(work.root, work.scenes)
+    return guardian.standing_problems(work.root, work.judged)
 
 
 def export_problems(work: Work, content: str) -> list[str]:

@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from micerv.design import ARTICLE_KINDS, objects
+from micerv.design import ARTICLE_KINDS, HEADLINE, headline, objects
 from micerv.work import (
     DOSSIER_FILE,
     OUTLINE_FILE,
@@ -37,6 +37,11 @@ class Work:
     def style(self) -> dict:
         """The file that holds how the work talks and the clichés it allows."""
         return self.plan if self.is_article else self.soul
+
+    @property
+    def judged(self) -> dict[str, str]:
+        """What a reader and a judge see, and so what their verdict belongs to."""
+        return {HEADLINE: headline(self.brief)} | self.scenes if self.is_article else self.scenes
 
     def planned(self) -> dict[str, int]:
         rows = self.plan.get("sections") if self.is_article else self.outline.get("scenes")

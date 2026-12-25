@@ -19,6 +19,7 @@ MIN_SLANG = 3
 MIN_FOREIGN, MIN_FOREIGN_WITHOUT_PACK = 5, 10
 CHARACTER_FIELDS = ("name", "want", "habit", "avoids", "voice")
 TOTAL_WORDS_TOLERANCE = 0.2
+HEADLINE = "headline"  # the part of an article that is not a section
 
 
 def is_filled(value: object) -> bool:
@@ -47,6 +48,12 @@ def mapping(value: object) -> dict:
 
 def missing_fields(item: dict, fields: tuple[str, ...], where: str) -> list[str]:
     return [f"{where}: '{name}' is empty" for name in fields if not is_filled(item.get(name))]
+
+
+def headline(brief: dict) -> str:
+    """What catches the reader of an article: the title and the line under it."""
+    standfirst = mapping(brief.get("article")).get("standfirst")
+    return "\n\n".join(t for t in (brief.get("title"), standfirst) if is_filled(t))
 
 
 def check_brief(work: dict) -> list[str]:
@@ -93,13 +100,15 @@ def check_soul(soul: dict, language: str) -> list[str]:
         problems.append("soul: 'characters' is empty")
     for index, character in enumerate(characters, 1):
         problems += missing_fields(character, CHARACTER_FIELDS, f"soul character {index}")
-    known, allowed = cliche_ids(), soul.get("allowed_cliches", {})
+    return problems + cliche_problems(soul, "soul")
+
+
+def cliche_problems(data: dict, file: str) -> list[str]:
+    known, allowed = cliche_ids(), data.get("allowed_cliches", {})
     if not isinstance(allowed, dict):
-        problems.append("soul: 'allowed_cliches' is an object, {id: reason}")
-    for cliche, reason in mapping(allowed).items():
-        if cliche not in known or not is_filled(reason):
-            problems.append(f"soul allowed_cliches: '{cliche}' needs a known id and a reason")
-    return problems
+        return [f"{file}: 'allowed_cliches' is an object, {{id: reason}}"]
+    return [f"{file} allowed_cliches: '{cliche}' needs a known id and a reason"
+            for cliche, reason in allowed.items() if cliche not in known or not is_filled(reason)]
 
 
 def _language_problems(profile: dict, tag: str) -> list[str]:

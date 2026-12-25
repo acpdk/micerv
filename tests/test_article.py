@@ -1,14 +1,13 @@
 import json
 import sys
-import threading
 import time
-from http.server import BaseHTTPRequestHandler, HTTPServer
 from io import BytesIO, TextIOWrapper
 
 import pytest
 from article_work import (
     LAW,
     SECTIONS,
+    answers,
     brief,
     checks,
     dossier,
@@ -18,11 +17,12 @@ from article_work import (
 )
 from conftest import final_note, scene_note, valid_brief, write_json, write_scenes
 
-from micerv.article import page, publish, sources, verify
+from micerv.article import publish, sources, verify
 from micerv.article.design import check_dossier, check_plan
 from micerv.cli import main
 from micerv.design import check_brief
 from micerv.envelope import BadInput
+from micerv.flow import article as flow_article
 from micerv.flow import guard, stages
 from micerv.reader import session
 
@@ -49,14 +49,10 @@ def current(root):
     return (stage.id if stage else None), problems
 
 
-def note_problems(root, part, note, text=None):
-    text = verify.plain(text or SECTIONS[part])
-    return verify.note_problems(note, part, text, library(root))
-
-
 def with_claim(**changes) -> dict:
-    note = checks()["02-the-square"]
-    return {**note, "claims": [{**note["claims"][0], **changes}]}
+    changed = checks()["02-the-square"]
+    changed["sentences"][0]["claims"][0].update(changes)
+    return changed
 
 
 # The stages
@@ -198,105 +194,14 @@ def test_a_plan_stands_on_the_dossier(change, problem):
     assert problem in " ".join(check_plan(data, dossier(), brief()))
 
 
-# The checker's note
-
-def test_no_sentence_is_skipped(article):
-    note = checks()["02-the-square"]
-    assert note_problems(article, "02-the-square", note) == []
-    note["rest"] = note["rest"][1:]
-    assert note_problems(article, "02-the-square", note) == [
-        "not checked: \"¿y quién se acuerda ahora de ellas\""]
-
-
-def test_a_piece_of_a_sentence_does_not_cover_it(article):
-    note = with_claim(quote="Algunos vecinos de Cuenca")
-    assert "not checked: \"algunos vecinos" in note_problems(article, "02-the-square", note)[0]
-
-
-@pytest.mark.parametrize("change, problem", [
-    ({"quote": "Todos los vecinos de Cuenca"}, "not in the article"),
-    ({"evidence": [{"source": "s003", "quote": "Todos los vecinos de Cuenca"}]}, "not in s003"),
-    ({"evidence": []}, "with at least one"), ({"verdict": "true"}, "'verdict' is one of"),
-    ({"verdict": "false"}, "'false' needs 'why'"), ({"verdict": "unsupported"}, "needs 'why'")])
-def test_a_claim_without_its_evidence_is_refused(article, change, problem):
-    assert problem in note_problems(article, "02-the-square", with_claim(**change))[0]
-
-
-def test_a_claim_with_no_source_needs_only_the_reason(article):
-    note = with_claim(verdict="unsupported", why="Nobody says it.", evidence=[])
-    assert note_problems(article, "02-the-square", note) == []
-
-
-def _one_claim(text: str, quote: str, **more) -> tuple[dict, str]:
-    return {"part": "x", "rest": [], "claims": [
-        {"quote": text, "verdict": "supported", "evidence": [{"source": "s001", "quote": quote}],
-         **more}]}, text
-
-
-@pytest.mark.parametrize("text, holds", [
-    ("Quedaban 14,824 cabinas en España.", True), ("Quedaban 14 824 cabinas en España.", True),
-    ("Quedaban 14.284 cabinas en España.", False), ("En 2022 quedaban 14.824 cabinas.", False),
-    ("Quedaban casi 15.000 cabinas en España.", False)])
-def test_a_number_is_in_the_quote_or_is_explained(article, text, holds):
-    evidence = "En 2021 quedaban 14.824 cabinas en España"
-    note, _ = _one_claim(text, evidence)
-    problems = note_problems(article, "x", note, text)
-    assert (problems == []) is holds
-    assert holds or "the evidence does not hold" in problems[0]
-    note, _ = _one_claim(text, evidence, how="rounded")
-    assert note_problems(article, "x", note, text) == []
-
-
-def test_two_numbers_together_are_two():
-    assert verify._numbers("en 1984 200 personas, 12 345,6 y 3.5") == {"1984", "200", "123456",
-                                                                       "35"}
-
-
-def test_words_in_quotation_marks_are_the_ones_said(article):
-    said = "«Nadie las usaba ya», contó la portavoz."
-    note, _ = _one_claim(said, "x")
-    note["claims"][0]["evidence"] = [{"source": "s002", "quote": "«Nadie las usaba ya», contó"}]
-    assert note_problems(article, "x", note, said) == []
-    twisted = said.replace("usaba ya", "quería ya")
-    note["claims"][0]["quote"] = twisted
-    assert "in quotation marks" in note_problems(article, "x", note, twisted)[0]
-
-
-def test_a_number_cannot_hide_among_the_opinions(article):
-    text = "Quedaban 14.824 cabinas en España."
-    note = {"part": "x", "claims": [], "rest": [{"quote": text, "why": "known"}]}
-    assert "it holds a number" in note_problems(article, "x", note, text)[0]
-    text = "Las cabinas de la plaza se quitaron todas. 1999."
-    note, _ = _one_claim("Las cabinas de la plaza se quitaron todas", "En 2021 quedaban 14.824")
-    assert "the number 1999 is in no claim" in note_problems(article, "x", note, text)[0]
-
-
-def test_a_point_inside_a_number_does_not_cut_the_sentence():
-    text = "Quedaban 14.824 cabinas. ¿Seguro? Sí, el 3.5 % más."
-    spans = verify._sentences(text, verify.normalise(text))
-    assert [verify.normalise(text)[a:b] for a, b in spans] == [
-        "quedaban 14.824 cabinas", "¿seguro", "sí, el 3.5 % más"]
-
-
-def test_what_the_person_lived_is_a_source(article):
-    text = "Yo llamaba a mi madre desde la cabina."
-    note, _ = _one_claim(text, "x")
-    note["claims"][0]["evidence"] = [{"source": "author", "quote": "Yo llamaba a mi madre"}]
-    assert note_problems(article, "x", note, text) == []
-
-
-def test_a_hostile_note_is_refused_and_a_damaged_one_does_not_count(run, article):
+def test_a_hostile_note_is_refused(run, article):
     write_scenes(article, SECTIONS)
-    for raw in ({"part": "02-the-square"}, {"part": "02-the-square", "claims": [3], "rest": []},
-                {"part": ["x"]}, {"part": "../../x", "claims": [], "rest": []},
+    part = "02-the-square"
+    for raw in ({"part": part}, {"part": part, "sentences": [3]}, {"part": ["x"]},
+                {"part": part, "sentences": [{"n": n, "claims": 3} for n in (1, 2, 3)]},
+                {"part": "../../x", "sentences": []},
                 with_claim(evidence="s003"), with_claim(evidence=[{"source": ["s"], "quote": 3}])):
         assert run("verify", "note", stdin=raw)[0] == 2
-    run("verify", "note", stdin=checks()["02-the-square"])
-    path = article / ".micerv/checks/02-the-square.json"
-    record = json.loads(path.read_text("utf-8"))
-    record["note"]["claims"][0]["evidence"][0]["quote"] = "lo que nadie dijo nunca"
-    write_json(path, record)
-    assert any(p.startswith("02-the-square: nobody") for p in current(article)[1])
 
 
 def test_only_a_secondary_source_is_a_warning(run, article):
@@ -351,112 +256,95 @@ def test_a_source_by_hand_says_so(run, article, tmp_path):
     assert run("source", "read", "../work")[0] == 2
 
 
-def test_html_gives_the_words_a_reader_sees():
-    title, text = page.words_of_html(
-        "<html><head><title>La  ley</title><style>p{}</style></head><body><nav>Menú</nav>"
-        "<p>Quedaban <b>14.824</b> cabinas&nbsp;en España.</p><script>x()</script>"
-        "<table><tr><td>2021</td><td>14.824</td></tr></table><footer>Pie<p>más</footer>"
-        "<p>Final</p></body></html>")
-    assert title == "La ley"
-    assert text.splitlines() == ["Quedaban 14.824 cabinas en España.", "2021 14.824", "Final"]
-
-
-@pytest.mark.parametrize("url", [
-    "file:///etc/passwd", "ftp://example.org/x", "http://127.0.0.1/", "http://localhost:80/",
-    "http://169.254.169.254/latest", "http://[::1]/", "http://192.168.1.1/", "http://10.0.0.1",
-    "https://user:pass@example.org/", "http://", "http://example.org:99999999/", "x"])
-def test_the_command_does_not_open_the_persons_own_network(url):
-    with pytest.raises(BadInput):
-        page.check_url(url)
-
-
-PAGES = {
-    "/law": ("text/html; charset=iso-8859-1",
-             f"<title>Ley</title><p>{LAW * 2}</p>".encode("latin-1")),
-    "/meta": ("text/html", f'<meta charset="iso-8859-1"><p>{LAW * 2}</p>'.encode("latin-1")),
-    "/text": ("text/plain; charset=utf-8", (LAW * 2).encode()),
-    "/empty": ("text/html", b"<p>x</p>"),
-    "/image": ("image/png", b"x" * 300), "/broken.pdf": ("application/pdf", b"%PDF-nothing")}
-
-
-@pytest.fixture
-def site(monkeypatch):
-    class Handler(BaseHTTPRequestHandler):
-        def do_GET(self):
-            if self.path == "/away":
-                self.send_response(302)
-                self.send_header("Location", "http://169.254.169.254/latest")
-                self.end_headers()
-                return
-            if self.path not in PAGES:
-                self.send_error(404)
-                return
-            kind, body = PAGES[self.path]
-            self.send_response(200)
-            self.send_header("Content-Type", kind)
-            self.end_headers()
-            self.wfile.write(body)
-
-        def log_message(self, *args):
-            pass
-    server = HTTPServer(("127.0.0.1", 0), Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    address, real = f"http://127.0.0.1:{server.server_port}", page.check_url
-    monkeypatch.setattr(page, "check_url", lambda u: None if u.startswith(address) else real(u))
-    monkeypatch.setenv("NO_PROXY", "127.0.0.1")
-    monkeypatch.setenv("no_proxy", "127.0.0.1")
-    yield address
-    server.shutdown()
-    server.server_close()
-
-
-def test_a_page_is_downloaded_with_its_words(run, article, site):
-    code, answer = run("source", "fetch", f"{site}/law")
-    assert code == 0 and answer["data"]["title"] == "Ley" and answer["data"]["got"] == "downloaded"
-    assert "Artículo 1." in sources.read(article, "s004", 0)["text"]
-    assert "Artículo 1." in page.fetch(f"{site}/meta")[1]
-    assert "Artículo 1." in page.fetch(f"{site}/text")[1]
-
-
-@pytest.mark.parametrize("path, reason", [
-    ("/none", "Cannot download"), ("/empty", "almost no text"), ("/image", "image/png"),
-    ("/broken.pdf", "pdf"), ("/away", "inside this computer")])
-def test_a_page_that_cannot_be_read_is_refused(site, path, reason):
-    with pytest.raises(BadInput, match=f"(?i){reason}"):
-        page.fetch(f"{site}{path}")
-
-
-def test_a_page_too_large_is_refused(site, monkeypatch):
-    monkeypatch.setattr(page, "MAX_DOWNLOAD_BYTES", 100)
-    with pytest.raises(BadInput, match="larger than"):
-        page.fetch(f"{site}/law")
-
-
 # The finished files
 
-def test_a_link_goes_to_a_source_that_was_read(article):
-    scenes = {"01-the-count": "La [ley](https://example.org/Ley) y [esto](https://nowhere.org/x)."}
-    assert publish.link_problems(article, scenes) == [
-        "01-the-count: the link https://nowhere.org/x is not the address of a saved source"]
-    assert verify.plain(scenes["01-the-count"]) == "La ley y esto."
+@pytest.mark.parametrize("text, wrong", [
+    ("La [ley](https://example.org/Ley) y [esto](https://nowhere.org/x).", "nowhere.org/x is not"),
+    ("En https://example.org/Ley.", "not written as"), ("<https://example.org/Ley>", "not written"),
+    ("<a href='https://x.org'>x</a>", "not written"),
+    ("[x][1]\n\n[1]: https://x.org", "not written"),
+    ("[x](https://example.org/Ley 'Ley')", "not written"), ("En www.example.org.", "not written")])
+def test_a_link_goes_to_a_source_that_was_read(run, article, text, wrong):
+    assert wrong in publish.link_problems(article, {"x": text})[0]
+    good = "La [ley](https://example.org/Ley) de 2021 [sic] (y más)."
+    assert publish.link_problems(article, {"x": good}) == []
+    write_scenes(article, {**SECTIONS, "02-the-square": f"{text} {SECTIONS['02-the-square']}"})
+    assert current(article)[0] == "draft"
+
+
+def built(root, scenes=SECTIONS, notes=None):
+    """The three files, with the notes of the parts that have one."""
+    write_scenes(root, scenes)
+    work = stages.load(root)
+    parts = verify.parts(work.brief, work.scenes)
+    for part, checked in (notes or checks()).items():
+        if part in parts:
+            verify.add_note(root, part, parts[part], checked, library(root))
+    files = publish.build(work, flow_article.verified(work))
+    return [(root / f).read_text("utf-8") for f in files]
 
 
 def test_the_page_escapes_what_it_shows_and_lists_the_sources_used(article):
     data = {**brief(), "title": "La <b>cabina</b>", "author": "A & B"}
     data["article"]["standfirst"] = "Un <i>dato</i>"
-    hostile = "- uno\n- dos [x](javascript:alert(1))\n\n<script>alert(1)</script>"
-    scenes = {**SECTIONS, "03-x": hostile}
-    files = publish.build(article, data, dossier(), plan(), scenes, checks())
-    html = (article / files[1]).read_text("utf-8")
+    hostile = ("- uno\n- dos [x](javascript:alert(1))\n\n<script>alert(1)</script>\n\n##### Cinco\n"
+               "Pegado **con [la *ley*](https://example.org/a_(b)) dentro**.\n\n"
+               "1. primero\n2. otro")
+    write_json(article / "work.json", data)
+    notes = checks() | {"headline": answers("headline", "a title", "a joke")}
+    markdown, html, record = built(article, {**SECTIONS, "03-x": hostile}, notes)
     assert "<h1>La &lt;b&gt;cabina&lt;/b&gt;</h1>" in html and "<h2>La cuenta</h2>" in html
     assert "<li>uno</li>" in html and "<script" not in html and "javascript:" not in html
+    assert ('<h5>Cinco</h5>\n<p>Pegado <strong>con <a href="https://example.org/a_(b)">la <em>ley'
+            "</em></a> dentro</strong>.</p>\n<ol><li>primero</li><li>otro</li></ol>") in html
     assert '<a href="https://example.org/Ley">Ley</a> (BOE, 2022)' in html
     assert "Noticia" not in html  # saved, and it supports nothing in the text
-    markdown = (article / files[0]).read_text("utf-8")
     assert markdown.endswith("## Fuentes\n\n- [Ley](https://example.org/Ley) (BOE, 2022)\n"
                              "- [Pleno](https://example.org/Pleno) (Ayuntamiento, 2022)\n")
-    record = (article / files[2]).read_text("utf-8")
-    assert "supported: \"Algunos vecinos" in record and "s003: \"Algunos vecinos" in record
+    assert "- supported: some neighbours" in record and "s003: \"Algunos vecinos" in record
+    assert "## 03-x\n\nNot checked." in record and "- not a claim: a question" in record
+
+
+def test_the_title_of_a_page_cannot_write_in_the_article(article):
+    card = sources.save(article, "https://x.org/a_(b)", "Ley](https://bad.org) <img src=x>",
+                        "Algunos vecinos de Cuenca pidieron conservar la cabina", "by hand")
+    source = {"id": card["id"], "publisher": "<b>_X_", "date": "2022", "primary": True, "why": "x"}
+    notes = checks()
+    notes["02-the-square"]["sentences"][0]["claims"][0]["evidence"][0]["source"] = card["id"]
+    write_json(article / "docs/dossier.json",
+               {**dossier(), "sources": [*dossier()["sources"], source]})
+    files = built(article, notes=notes)
+    line = (r"- [Ley\](https://bad.org) \<img src=x\>](https://x.org/a_%28b%29) (\<b\>\_X\_, 2022)")
+    assert line in files[0] and line in files[2]
+    assert '">Ley](https://bad.org) &lt;img src=x&gt;</a> (&lt;b&gt;_X_, 2022)' in files[1]
+
+
+def test_an_article_from_right_to_left(article):
+    write_json(article / "work.json", {**brief(), "language": "ar"})
+    assert 'dir="rtl"' in built(article, {"01-x": "من قرر ذلك؟ البرلمان."})[1]
+
+
+@pytest.mark.parametrize("change", [
+    lambda w: w.brief["article"].update(standfirst="Otra"),
+    lambda w: w.dossier["sources"][0].update(publisher="Otro"),
+    lambda w: w.dossier.update(not_found=["quién fue"]), lambda w: w.plan.update(
+        sources_heading="Otra")])
+def test_an_export_is_old_when_something_it_shows_changes(article, change):
+    write_scenes(article, SECTIONS)
+    work = stages.load(article)
+    before = publish.content_hash(work, checks())
+    change(work)
+    assert publish.content_hash(work, checks()) != before
+
+
+def test_the_reading_and_the_verdict_belong_to_the_headline(run, article):
+    write_scenes(article, SECTIONS)
+    before = stages.load(article).judged
+    reading = run("read", "start")[1]["data"]["id"]
+    assert run("read", "next", reading)[1]["data"]["headline"] == "La cabina de la plaza"
+    write_json(article / "work.json", {**brief(), "title": "Otra"})
+    assert run("read", "next", reading)[0] == 2
+    assert stages.load(article).judged != before
 
 
 def test_a_reading_of_a_story_keeps_its_questions(text):

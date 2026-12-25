@@ -29,9 +29,10 @@ outcome is `docs/dossier.json` and the sources in the work.
    and not the blog that cites it. Wikipedia and the press lead to sources; they are the source only of
    what they saw themselves.
 3. `micerv source fetch URL` saves a page or a PDF and prints its id. If it cannot (a script, a
-   login, a network that refuses), open it with your own tools, write its text to a file **as it is**,
-   without summing up, and `micerv source add FILE --title "..." --url URL`. The record says which way
-   each one came.
+   login of the person), open it with your own tools, write its text to a file **as it is**, without
+   summing up, and `micerv source add FILE --title "..." --url URL` (`--excerpt` if you save only a
+   part). The record says which way each one came. If the rules of the environment forbid a site,
+   do not go round them: say so, and the person decides.
 4. Read with `micerv source find WORDS` and `micerv source read ID`. For each fact, copy the quote
    that says it. Look at the date, the place and what was counted: a figure without them is not a fact.
 5. Look for the opposite with the same effort: who disputes it, what the figure leaves out, when it is

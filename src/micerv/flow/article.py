@@ -44,12 +44,11 @@ def verified(work: Work) -> dict[str, dict | None]:
 
 
 def check_facts(work: Work) -> list[str]:
-    return verify.problems(verified(work))
+    return check_brief(work) or verify.problems(verified(work))
 
 
 def check_delivery(work: Work) -> list[str]:
-    return export_problems(work, publish.content_hash(work.root, work.brief, work.plan,
-                                                      work.scenes, verified(work)))
+    return export_problems(work, publish.content_hash(work, verified(work)))
 
 
 ARTICLE_STAGES = (

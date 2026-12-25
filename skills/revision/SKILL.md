@@ -23,8 +23,8 @@ A revision that nobody compares can make a text worse with every pass. The outco
 1. Commit the current text, or copy `text/` aside, so that there is an old version.
 2. Read the finding and both quotes. Decide which side is wrong: usually the one that costs the
    story less, not the later one.
-3. Search the whole text for that fact (`micerv memory about "<name>"` lists where it is told). Fix every place, the consequences too (a total, a gesture
-   with the other hand).
+3. Search the whole text for that fact (`micerv memory about "<name>"` lists where it is told, except in an
+   article). Fix every place, the consequences too (a total, a gesture with the other hand).
 4. Boredom and an unearned ending are rarely where they are felt. Look one or two scenes before:
    a turn that does not turn, a question closed too soon, a thing never planted.
 5. "Not said like this there": say the whole sentence again as someone of that place would, not
@@ -36,8 +36,8 @@ A revision that nobody compares can make a text worse with every pass. The outco
    Without a clear winner, restore the old one and fix only the finding.
 8. In an article, look the fact up in its source before touching the sentence, and change the claim to
    what the source says; a new checker reads the changed part (`fact-check`).
-9. `micerv check prose`, a new archivist for the scenes that changed (`work-memory`), `micerv flow next`,
-   and a new reader.
+9. `micerv check prose`, a new archivist for the scenes that changed (`work-memory`; an article has a
+   checker instead), `micerv flow next`, and a new reader.
 
 ## Review gate
 

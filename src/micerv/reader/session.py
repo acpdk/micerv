@@ -5,12 +5,14 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from pathlib import Path
 
+from micerv.design import HEADLINE, headline
 from micerv.envelope import BadInput
 from micerv.language import tag_problem
 from micerv.reader import ledger
 from micerv.reader.notes import final_note_problems, scene_note_problems, tidy
 from micerv.work import (
     STATE_DIR,
+    WORK_FILE,
     create_record,
     read_object,
     read_scenes,
@@ -89,8 +91,11 @@ ARTICLE_ENDING = (
 
 def start(root: Path, text_dir: Path, reader: str, trial: bool,
           language: str | None = None, variety: str | None = None,
-          article_for: str | None = None) -> dict:
-    """`variety` says the place, the years and the people of the text, which slang depends on."""
+          article: dict | None = None) -> dict:
+    """`variety` says the place, the years and the people of the text, which slang depends on.
+
+    `article` is {"for": its audience, "headline": the words that brought the reader}.
+    """
     if language and (problem := tag_problem(language)):
         raise BadInput(problem)
     scenes = read_scenes(text_dir)
@@ -105,12 +110,22 @@ def start(root: Path, text_dir: Path, reader: str, trial: bool,
     session = {"format": 1, "reader": reader, "trial": trial,
                "language": f"{language}: {variety}" if language and variety
                else language or UNKNOWN_LANGUAGE,
-               "article_for": article_for,
+               "article": article,
                "started": datetime.now(UTC).isoformat(timespec="seconds"),
                "text": resolved.relative_to(root.resolve()).as_posix() if inside
                else str(resolved),
-               "scenes": list(scenes), "text_hash": text_hash(scenes), "notes": [], "final": None}
+               "scenes": list(scenes), "notes": [], "final": None,
+               "text_hash": _text_hash(article["headline"] if article else None, scenes)}
     return {"id": create_record(root / READINGS, "r", session), "scenes": list(scenes)}
+
+
+def _text_hash(headline: str | None, scenes: dict[str, str]) -> str:
+    return text_hash(scenes if headline is None else {HEADLINE: headline} | scenes)
+
+
+def is_current(root: Path, session: dict) -> bool:
+    now = headline(read_object(root / WORK_FILE)) if session.get("article") else None
+    return _text_hash(now, current_scenes(root, session)) == session["text_hash"]
 
 
 def load(root: Path, session_id: str) -> dict:
@@ -126,7 +141,7 @@ def current_scenes(root: Path, session: dict) -> dict[str, str]:
 
 def unchanged_scenes(root: Path, session: dict) -> dict[str, str]:
     scenes = current_scenes(root, session)
-    if text_hash(scenes) != session["text_hash"]:
+    if not is_current(root, session):
         raise BadInput(f"The text changed after reading {session['id']} started. Start a new one.")
     return scenes
 
@@ -138,9 +153,9 @@ def next_step(root: Path, session_id: str) -> dict:
         return {"step": "done"}
     if len(notes) < len(session["scenes"]):
         scene = session["scenes"][len(notes)]
-        reader = session.get("article_for")
-        return {"step": "scene", "task": ARTICLE_TASK if reader else SCENE_TASK,
-                **({"reader": reader} if reader else {}),
+        article = session.get("article")
+        return {"step": "scene", "task": ARTICLE_TASK if article else SCENE_TASK,
+                **({"reader": article["for"], "headline": article["headline"]} if article else {}),
                 "language": session.get("language", UNKNOWN_LANGUAGE),
                 "scene": scene,
                 "notes_so_far": {"facts": ledger.facts(notes),
@@ -148,7 +163,7 @@ def next_step(root: Path, session_id: str) -> dict:
                 "text": scenes[scene]}
     questions = [] if session["trial"] else list(ledger.open_questions(notes).values())
     return {"step": "final",
-            "task": FINAL_TASK + (ARTICLE_ENDING if session.get("article_for") else ""),
+            "task": FINAL_TASK + (ARTICLE_ENDING if session.get("article") else ""),
             "conflicts": ledger.conflicts(notes),
             "open_questions": questions, "facts": ledger.facts(notes),
             "last_scene": scenes[session["scenes"][-1]]}

@@ -22,9 +22,6 @@ SECOND = ("Algunos vecinos de Cuenca pidieron conservar la suya. ¿Y quién se a
 SECTIONS = {"01-the-count": FIRST, "02-the-square": SECOND}
 
 
-_OPINION = {"quote": OPINION, "why": "an opinion"}
-
-
 def brief() -> dict:
     return {"format": 1, "kind": "blog-post", "language": "es-ES", "mode": "one-shot",
             "title": "La cabina de la plaza", "audience": "vecinos", "target_words": 400,
@@ -63,23 +60,31 @@ def plan() -> dict:
                           "facts": ["neighbours"]}]}
 
 
+def claim(says: str, source: str, words: str, **more) -> dict:
+    return {"says": says, "verdict": "supported",
+            "evidence": [{"source": source, "quote": words}], **more}
+
+
+def answers(part: str, *answers: list[dict] | str) -> dict:
+    """An answer for each sentence: its claims, or why it has none."""
+    return {"part": part, "sentences": [
+        {"n": n, "claims": [], "not_a_claim": a} if isinstance(a, str) else {"n": n, "claims": a}
+        for n, a in enumerate(answers, 1)]}
+
+
 def checks() -> dict[str, dict]:
-    def claim(quote: str, source: str, words: str, **more) -> dict:
-        return {"quote": quote, "verdict": "supported",
-                "evidence": [{"source": source, "quote": words}], **more}
     return {
-        "headline": {"part": "headline", "claims": [], "rest": [
-            {"quote": "La cabina de la plaza", "why": "it names the subject"}]},
-        "01-the-count": {"part": "01-the-count", "rest": [_OPINION], "claims": [
-            claim("En 2021 quedaban 14.824 cabinas en España", "s001",
-                  "En 2021 quedaban 14.824 cabinas en España"),
-            claim("El servicio dejó de ser obligatorio en 2022", "s001",
-                  "deja de ser obligatorio desde el 1 de enero de 2022")]},
-        "02-the-square": {"part": "02-the-square", "claims": [
-            claim("Algunos vecinos de Cuenca pidieron conservar la suya", "s003",
-                  "Algunos vecinos de Cuenca pidieron conservar la cabina")],
-            "rest": [{"quote": "¿Y quién se acuerda ahora de ellas?", "why": "a question"},
-                     _OPINION]}}
+        "headline": answers("headline", "it names the subject"),
+        "01-the-count": answers(
+            "01-the-count", "a heading",
+            [claim("cabins left in 2021", "s001", "En 2021 quedaban 14.824 cabinas en España")],
+            [claim("not compulsory since 2022", "s001",
+                   "deja de ser obligatorio desde el 1 de enero de 2022")], "an opinion"),
+        "02-the-square": answers(
+            "02-the-square",
+            [claim("some neighbours asked to keep it", "s003",
+                   "Algunos vecinos de Cuenca pidieron conservar la cabina")],
+            "a question", "an opinion")}
 
 
 def write_article(root: Path) -> Path:

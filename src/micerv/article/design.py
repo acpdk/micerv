@@ -5,6 +5,7 @@ from __future__ import annotations
 from micerv.article.sources import AUTHOR, Library
 from micerv.design import (
     VOICE_RULES,
+    cliche_problems,
     decision_problems,
     foreign_problems,
     id_problems,
@@ -79,7 +80,7 @@ def check_plan(plan: dict, dossier: dict, brief: dict) -> list[str]:
     headline = next((d.get("chosen") for d in decisions if d.get("id") == "headline"), None)
     if is_filled(headline) and headline != brief["title"]:
         problems.append("plan: the headline chosen is not the 'title' of work.json")
-    problems += _voice_problems(plan, brief["language"])
+    problems += _voice_problems(plan, brief["language"]) + cliche_problems(plan, "plan")
     sections = objects(plan["sections"])
     ids = [str(s.get("id")) for s in sections]
     problems += ["plan: 'sections' needs at least 2"] if len(ids) < 2 else id_problems(ids, "plan")

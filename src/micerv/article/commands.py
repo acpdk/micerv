@@ -33,9 +33,9 @@ def run_source_fetch(args: argparse.Namespace) -> Envelope:
 def run_source_add(args: argparse.Namespace) -> Envelope:
     root = _article().root
     if args.url:
-        page.check_url(args.url)
+        page.check_form(args.url)
     card = sources.save(root, args.url or "", args.title, read_text(Path(args.file)),
-                        sources.BY_HAND)
+                        sources.EXCERPT if args.excerpt else sources.BY_HAND)
     return Envelope(True, f"Saved as {card['id']}.", card, [
         "The text of this source did not come from MiCerv's own download; the record says so."])
 
@@ -71,7 +71,8 @@ def run_verify_next(args: argparse.Namespace) -> Envelope:
     part = args.part or next(iter(unread), None)
     if part is None:
         return Envelope(True, "Step: done.", {"step": "done"}, next="micerv flow next")
-    step = {"step": "part", "task": verify.TASK, "part": part, "text": parts[part],
+    step = {"step": "part", "task": verify.TASK, "part": part,
+            "sentences": verify.numbered(parts[part]),
             "sources": sources.cards(work.root),
             "author_says": work.brief["article"]["first_hand"]}
     return Envelope(True, f"Step: {part}.", step, next="micerv verify note")
@@ -96,6 +97,7 @@ def add_to(commands, add: Callable[..., argparse.ArgumentParser]) -> None:
                   "file")
     by_hand.add_argument("--title", required=True)
     by_hand.add_argument("--url", help="where it is published, if it is")
+    by_hand.add_argument("--excerpt", action="store_true", help="the file is only a part of it")
     add(source, "list", run_source_list, "the sources saved")
     find = add(source, "find", run_source_find, "the passages that hold all these words")
     find.add_argument("words", nargs="+")

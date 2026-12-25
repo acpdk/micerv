@@ -60,12 +60,13 @@ independent looks miss less than one.
 
 ## The facts of an article
 
-The sources are saved first, whole, and the text is written from them. Then a checker who wrote none of it
-sorts every sentence, headline included: a claim, with its verdict and the words of the source, or
-something that claims nothing. `src/micerv/article/verify.py` refuses the note if it skips a sentence, if a
-quote is not in the text or in the source, if a number is not in the evidence and nobody shows the sum, or
-if words in quotation marks are not the ones said. One claim that goes beyond its source stops the article.
-What the program cannot see is whether the quote means what the claim says ([D17](debt.md)). The export
+The sources are saved first, and the text is written from them. `src/micerv/article/sentences.py` then cuts
+the text into numbered sentences, headline included, and a checker who wrote none of it says what each one
+claims, with a verdict and the words of the source, or why it claims nothing. `verify.py` refuses the note if
+it skips a sentence, if a quote is not in the source, if a number is not in the evidence and nobody shows
+the sum, or if words in quotation marks are not the ones said. One claim that goes beyond its source stops
+the article. What the program cannot see is whether the quote means what the claim says, or whether the
+sentence claims something more ([D17](debt.md)). The export
 carries the record of every check, for whoever signs.
 
 This is how magazines do it: another person marks every fact and looks each one up, first in the

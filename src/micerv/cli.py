@@ -27,7 +27,6 @@ from micerv.work import (
     TEXT_DIR,
     WORK_FILE,
     read_object,
-    read_scenes,
     write_object,
 )
 
@@ -73,8 +72,10 @@ def run_check(args: argparse.Namespace) -> Envelope:
     available = CHECKS_OF_AN_ARTICLE if work.is_article else CHECKS_OF_A_STORY
     if args.what not in available:
         raise BadInput(f"This kind of work has: {', '.join(available)}, prose.")
-    warnings = verify.warnings(article.verified(work), work.dossier) if args.what == "facts" else []
-    return checked(args.what.capitalize(), available[args.what](work), warnings=warnings)
+    problems = available[args.what](work)
+    warnings = verify.warnings(article.verified(work), work.dossier) \
+        if args.what == "facts" and not checks.check_brief(work) else []
+    return checked(args.what.capitalize(), problems, warnings=warnings)
 
 
 def _check_prose(work: stages.Work) -> Envelope:
@@ -94,7 +95,8 @@ def _about_the_text(root: Path) -> dict:
     variety = design.mapping(work.style.get("language")).get("variety")
     return {"language": work.brief["language"],
             "variety": variety if design.is_filled(variety) else None,
-            "article_for": work.brief["audience"] if work.is_article else None}
+            "article": {"for": work.brief["audience"], "headline": design.headline(work.brief)}
+            if work.is_article else None}
 
 
 def run_read_start(args: argparse.Namespace) -> Envelope:
@@ -204,7 +206,7 @@ def run_memory_brief(args: argparse.Namespace) -> Envelope:
 
 def run_judge(args: argparse.Namespace) -> Envelope:
     root = work_root()
-    verdict_id = guardian.record(root, read_scenes(root / TEXT_DIR), stdin_object())
+    verdict_id = guardian.record(root, stages.load(root).judged, stdin_object())
     return Envelope(True, f"Verdict {verdict_id} saved.", {"id": verdict_id},
                     next="micerv flow next")
 
@@ -227,11 +229,14 @@ def run_export(args: argparse.Namespace) -> Envelope:
         return checked(f"Export refused, stage {stage.id} fails (--draft exports anyway)", problems)
     if checks.check_brief(work) or not work.scenes:
         raise BadInput("Export needs a valid work.json and at least one scene.")
-    files = publish.build(root, work.brief, work.dossier, work.plan, work.scenes,
-                          article.verified(work)) if work.is_article \
-        else export.build(root, work.brief, work.scenes)
-    return Envelope(True, "Exported.", {"files": files},
-                    ["This is a draft: not every check passes."] if not finished else [])
+    warnings = ["This is a draft: not every check passes."] if not finished else []
+    if work.is_article:
+        notes = article.verified(work)
+        files = publish.build(work, notes)
+        warnings += verify.warnings(notes, work.dossier)
+    else:
+        files = export.build(root, work.brief, work.scenes)
+    return Envelope(True, "Exported.", {"files": files}, warnings)
 
 
 def run_flow_next(args: argparse.Namespace) -> Envelope:
