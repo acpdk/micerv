@@ -70,10 +70,27 @@ one story, with errors chosen by the model that wrote it.
 The story itself showed what the instructions of the archivist lacked: in a story told from memory
 almost no scene had a day, so hours and places were not compared. After the change nine of twelve do.
 
+## The checker of articles, 25 December 2026
+
+Two articles in the Spanish of Spain, a blog post of about 1,000 words and a press article of about 650, each
+with 19 sources saved by hand. Five false or exaggerated claims were planted in a copy of each: a
+wrong month, two figures swapped, "some" made "most", "a majority" made "all", respondents made
+Europeans, a proposal made a demand, a cause, a price. Four new checkers on the `opus` model read the two
+originals and the two copies, without knowing which was which.
+
+| | Planted | Caught | Real faults, not planted |
+|---|---|---|---|
+| Blog post | 5 | 5 | 9: the checker of the original saw 7, the one of the copy 4, and only 2 were the same |
+| Press article | 5 | 5 | 1: one checker marked it, the other only mentioned it |
+
+Plain mistakes do not get through, and the figures that were swapped, which the program cannot see, were caught
+too. Subtle ones do: one checker sees part of what goes slightly beyond its source, headline and headings
+above all. That is why the skill asks for a second one.
+
 ## What this does not say
 
 - Four stories by one author, in two languages; every reading is by models of one family.
-- The planted errors were chosen by whoever wrote the story. Subtler ones may pass.
+- The planted errors were chosen by a model, of the same family as the writer and the readers. Subtler ones may pass.
 - The published numbers are lower on harder sets: in
   [FlawedFictions](https://arxiv.org/html/2504.11900v3) the best models matched people (0.76) on
   stories of about 730 words and fell to 0.61 on stories of about 2,700.

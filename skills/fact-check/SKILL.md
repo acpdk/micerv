@@ -29,7 +29,9 @@ plausible sentence is the dangerous one. The outcome is a note for each part, ti
    - `beyond` → say less: give the sentence the date, the place or the doubt that the source has.
    - `false` → the source wins, and everything that followed from it is looked at again.
    - `unsupported` → find a source (`article-research`) or take it out.
-4. A changed part is checked again, whole, by another new checker. To dispute a finding, have a new
+4. A changed part is checked again, whole, by another new checker. Before publishing, have one more go
+   over the parts that passed (`micerv verify next --part ID`): two checkers of the same text agreed
+   on the plain mistakes and each saw subtle ones that the other missed. To dispute a finding, have a new
    one read that part (`micerv verify next --part ID`) without telling it why.
 5. A **warning** says that a claim rests on somebody who tells it: look for who measured it. Or on the
    person's own word: read it to them, because an agent could have written it in `work.json`.

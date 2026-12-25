@@ -56,7 +56,7 @@ def test_cutting_a_hostile_text_takes_no_time():
     ("14.824 o 14’824", {"14824"}), ("1,00,000 rupias", {"100000"}),
     ("٣٤٥ و ١٬٢٣٤", {"345", "1234"}),
     ("COVID-19, G7 y mp3", set()), ("2010-2020", {"2010", "2020"}), ("007", {"7"}),
-    ("2025年", {"2025"})])
+    ("2025年", {"2025"}), ("el 23.10.2026 y 12/09/2018", {"23", "10", "2026", "12", "9", "2018"})])
 def test_a_number_is_one_value_however_it_is_written(text, values):
     assert sentences.numbers(text) == values
 
@@ -143,6 +143,14 @@ def test_words_said_in_two_sentences_are_both_looked_up(article):
     text = "«Nadie las usaba ya. Eran un robo», contó."
     good = claim("x", "s002", "«Nadie las usaba ya», contó la portavoz")
     assert ["sentence 2" in p for p in problems(article, text, [good], [good])] == [True]
+
+
+def test_a_date_is_a_quote_although_it_is_short(article):
+    card = sources.save(article, "", "x", "Riga, 23.10.2026. Acta 40.", sources.EXCERPT)
+    text = "Fue el 23 de octubre de 2026."
+    assert problems(article, text, [claim("x", card["id"], "23.10.2026")]) == []
+    for short in ("Acta 40.", "0.2026"):
+        assert short in problems(article, "Hay acta.", [claim("x", card["id"], short)])[0]
 
 
 def test_the_marks_of_bold_in_a_source_do_not_hide_a_quote(article):

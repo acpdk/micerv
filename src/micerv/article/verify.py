@@ -26,10 +26,10 @@ it. `sentences` holds it cut and numbered. Answer with one JSON object with exac
 
 {"part": "<the id given here>", "sentences": [{"n": 1, "claims": [...], "not_a_claim": ""}]}
 
-Every sentence is there once, in order. "claims" holds everything in it that could be true or
-false: facts, numbers, dates, names, titles, causes, comparisons ("the first", "most"), who said
-what. A sentence that states three things has three claims: the one at the end, after "although" or
-"because", is where mistakes hide. Each claim has:
+Every sentence is there once, in order, headings too. "claims" holds everything in it that could be
+true or false: facts, numbers, dates, names, titles, causes, comparisons ("the first", "most"), who
+said what. A sentence that states three things has three claims: the one at the end, after
+"although" or "because", is where mistakes hide. Each claim has:
 
 - "says": the claim in a few words, complete by itself: who, where and when, also when the text
   leaves them to the sentence before.
@@ -40,8 +40,8 @@ what. A sentence that states three things has three claims: the one at the end, 
   - "false": a source says otherwise.
   - "unsupported": no saved source says it.
 - "evidence": [{"source", "quote"}], the words of the source, copied exactly (12 characters or
-  more), for every verdict but "unsupported" ([]). Use the primary source when there is one. The
-  source "author" is what the person says they saw or did.
+  more, unless it is a date), for every verdict but "unsupported" ([]). Use the primary source when
+  there is one. The source "author" is what the person says they saw or did.
 - "why": what is wrong, for every verdict but "supported".
 - "sum": only when a number of the sentence is not in the evidence as written: the sum, the
   conversion, or the words in which the source gives it.
@@ -49,7 +49,8 @@ what. A sentence that states three things has three claims: the one at the end, 
   they were said in, after checking the translation.
 
 "not_a_claim" says why the sentence states nothing checkable, only when "claims" is []: an opinion
-marked as the author's, a question, advice, a link between ideas. What "everybody knows" is a claim.
+marked as the author's, a question, advice, a link between ideas, what the article says of its own
+search. What "everybody knows" is a claim.
 
 Look in the sources with `micerv source find WORDS` and `micerv source read ID`. If a claim is
 important and the sources saved are not enough, find another one and save it (`micerv source fetch

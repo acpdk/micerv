@@ -17,6 +17,7 @@ SENTENCE_END = re.compile(r"(?<![.!?…])[.!?…]+[\"»”’')\]]*(?=\s|$)|[。
 SHORT_WORD = re.compile(r"(?<!\w)[^\W\d_]{1,3}$")
 SEPARATOR = r"[.,'\u2019\u066c\u00a0\u202f ]"
 # Not the digits of a name, like COVID-19 or G7.
+DATE = re.compile(r"(?<!\d)(\d{1,2})([./])(\d{1,2})\2(\d{4})(?!\d)")
 NUMBER = re.compile(
     rf"(?<!\w)(?<![^\W\d_]-)(?:\d{{1,3}}(?:{SEPARATOR}\d{{2,3}})*{SEPARATOR}\d{{3}}(?!\d)"
     r"(?:[.,\u066b]\d+)?|\d+(?:[.,\u066b]\d+)?)")
@@ -67,7 +68,7 @@ def _is_abbreviation(text: str, point: re.Match[str]) -> bool:
 
 def numbers(text: str) -> set[str]:
     """Each value once: 1.234,5 and 1,234.5 are one number written in two places."""
-    return {_value(hit.group()) for hit in NUMBER.finditer(text)}
+    return {_value(hit.group()) for hit in NUMBER.finditer(DATE.sub(r"\1 / \3 / \4", text))}
 
 
 def _value(number: str) -> str:

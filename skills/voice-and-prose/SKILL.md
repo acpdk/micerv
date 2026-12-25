@@ -10,7 +10,8 @@ description: >
 # Voice and prose
 
 Generated prose is recognised by its habits more than by its mistakes. This skill names them and
-gives a way out of each. The outcome is text that keeps the voice rules of `docs/soul.json`.
+gives a way out of each. The outcome is text that keeps the voice rules of `docs/soul.json`
+(in an article, `rules` and `language` of `docs/plan.json`).
 
 ## When to use
 

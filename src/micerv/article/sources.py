@@ -14,6 +14,7 @@ from micerv.work import STATE_DIR, create_record, read_object, record_path, reco
 SOURCES = f"{STATE_DIR}/sources"
 MAX_SOURCES = 100
 MAX_SOURCE_CHARS = 1_000_000
+DATE_DIGITS, MIN_DATE_CHARS = 5, 8
 MAX_PASSAGES, PASSAGE_CHARS, READ_CHARS = 8, 600, 8_000
 DOWNLOADED, BY_HAND, EXCERPT = "downloaded", "by hand", "by hand, only a part"
 AUTHOR = "author"  # what the person saw or did, from work.json
@@ -71,16 +72,23 @@ class Library:
             source_id = str(item.get("source"))
             if (text := self.text(source_id)) is None:
                 problems.append(f"{where}: there is no source '{source_id}'")
-            elif not find_normalised(_quotable(str(item.get("quote"))), text):
+            elif not _holds(text, quote := str(item.get("quote"))):
                 problems.append(f"{where}: the quote is not in {source_id} word for word, or "
-                                f"has fewer than {MIN_QUOTE_CHARS} characters; take the words "
-                                "around it too")
+                                f"has fewer than {MIN_QUOTE_CHARS} characters and is not a date: "
+                                f"\"{quote[:100]}\"")
         return problems
 
 
 def _quotable(text: str) -> str:
     """A page saved as Markdown has marks of bold that nobody copies."""
     return normalise(text.replace("**", ""))
+
+
+def _holds(text: str, quote: str) -> bool:
+    """A date is short and still says something; two loose words are in almost any text."""
+    is_date = sum(c.isdigit() for c in quote) >= DATE_DIGITS
+    shortest = MIN_DATE_CHARS if is_date else MIN_QUOTE_CHARS
+    return find_normalised(_quotable(quote), text, shortest) is not None
 
 
 def _plain(text: str) -> str:

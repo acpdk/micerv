@@ -12,12 +12,12 @@ description: >
 
 A model thinks towards the English of its training and dresses it in other words. Correct grammar
 hides it: what gives it away is what is told first, what is left unsaid, who says "usted" to whom,
-and an insult nobody there uses. The outcome is the `language` part of `docs/soul.json`, decided
-before any prose, which the writer obeys and the checks enforce.
+and an insult nobody there uses. The outcome is the `language` part of `docs/soul.json`,
+or of `docs/plan.json` in an article, decided before any prose, which the writer obeys and the checks enforce.
 
 ## When to use
 
-- The `soul` stage of every work, in any language, English included.
+- The `soul` stage of a story and the `plan` stage of an article, in any language, English included.
 - A finding that says "not said like this there", or a version of a finished work in another language.
 
 **Not this skill:** clichés and rhythm (`voice-and-prose`).
