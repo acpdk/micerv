@@ -16,7 +16,7 @@ the text word for word, and `micerv` refuses the rest.
 
 ## When to use
 
-- The `trial` and `reading` stages, after every revision, and on any text in a folder of scenes.
+- The `trial` and `reading` stages of a story, the `reading` stage of an article, after every revision, and on any text in a folder of scenes.
 
 **Not this skill:** writing the fixes (`revision`).
 

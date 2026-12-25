@@ -46,6 +46,29 @@ SCENE_TASK = (
     "Copy every quote word for word from the text, 12 characters or more (6 in Chinese, "
     "Japanese or Korean). Use [] for none."
 )
+ARTICLE_TASK = (
+    "You read this article because its headline caught you, and you owe it nothing. `reader` says "
+    "who you are. You know nothing but this section and your own notes. Read it and answer with "
+    "one JSON object with these keys. "
+    "scene: the section id. "
+    "facts: every checkable fact the section states (numbers, dates, names, posts, places, who "
+    "said or did what), as {subject, attribute, value, quote}; when a fact is about something in "
+    "your notes, reuse exactly the same subject and attribute words. "
+    "opens: what you now want to know or did not understand, as {id, question, quote}, with a "
+    "short new id: also a word nobody has explained to you, a number with nothing to compare it "
+    "with, a person who appears without saying who they are, a claim that asks for a 'who says "
+    "so'. closes: questions of your notes it answers, as {id, quote}. "
+    "contradictions: places where the section cannot be true together with something you read "
+    "before, as {what, scene, quote, scene_before, quote_before}. "
+    "foreign: passages that a native writer of `language`, from that place, would not write, or "
+    "that sound like nobody in particular wrote them: an expression copied from another language, "
+    "a phrase that fits any article, a claim of importance without its reason; as {quote, why, "
+    "native}, where native is how it would be said there. "
+    "tension: 0 to 100, how much you want to go on. keep_reading: true or false, honestly. "
+    "weakest: {quote, why}, the weakest passage. "
+    "Copy every quote word for word from the text, 12 characters or more (6 in Chinese, "
+    "Japanese or Korean). Use [] for none."
+)
 FINAL_TASK = (
     "You have finished reading. Answer with one JSON object with these keys. "
     "conflicts: one {id, verdict, why} for each conflict listed: 'error' when both cannot be "
@@ -58,10 +81,15 @@ FINAL_TASK = (
     "before and you did not see it coming word for word; quote the last scene. "
     "Copy every quote word for word. Use [] for none."
 )
+ARTICLE_ENDING = (
+    " This is an article: 'forgotten' is a question it had to answer for its reader. earned is "
+    "true when the article gave what its headline and first lines promised, no less and no more."
+)
 
 
 def start(root: Path, text_dir: Path, reader: str, trial: bool,
-          language: str | None = None, variety: str | None = None) -> dict:
+          language: str | None = None, variety: str | None = None,
+          article_for: str | None = None) -> dict:
     """`variety` says the place, the years and the people of the text, which slang depends on."""
     if language and (problem := tag_problem(language)):
         raise BadInput(problem)
@@ -77,6 +105,7 @@ def start(root: Path, text_dir: Path, reader: str, trial: bool,
     session = {"format": 1, "reader": reader, "trial": trial,
                "language": f"{language}: {variety}" if language and variety
                else language or UNKNOWN_LANGUAGE,
+               "article_for": article_for,
                "started": datetime.now(UTC).isoformat(timespec="seconds"),
                "text": resolved.relative_to(root.resolve()).as_posix() if inside
                else str(resolved),
@@ -109,14 +138,18 @@ def next_step(root: Path, session_id: str) -> dict:
         return {"step": "done"}
     if len(notes) < len(session["scenes"]):
         scene = session["scenes"][len(notes)]
-        return {"step": "scene", "task": SCENE_TASK,
+        reader = session.get("article_for")
+        return {"step": "scene", "task": ARTICLE_TASK if reader else SCENE_TASK,
+                **({"reader": reader} if reader else {}),
                 "language": session.get("language", UNKNOWN_LANGUAGE),
                 "scene": scene,
                 "notes_so_far": {"facts": ledger.facts(notes),
                                  "open_questions": list(ledger.open_questions(notes).values())},
                 "text": scenes[scene]}
     questions = [] if session["trial"] else list(ledger.open_questions(notes).values())
-    return {"step": "final", "task": FINAL_TASK, "conflicts": ledger.conflicts(notes),
+    return {"step": "final",
+            "task": FINAL_TASK + (ARTICLE_ENDING if session.get("article_for") else ""),
+            "conflicts": ledger.conflicts(notes),
             "open_questions": questions, "facts": ledger.facts(notes),
             "last_scene": scenes[session["scenes"][-1]]}
 

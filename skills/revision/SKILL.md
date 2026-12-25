@@ -34,7 +34,9 @@ A revision that nobody compares can make a text worse with every pass. The outco
    strongest or that the person likes.
 7. When you rewrote a scene for its quality, ask for a duel between the versions (`reader-bot`).
    Without a clear winner, restore the old one and fix only the finding.
-8. `micerv check prose`, a new archivist for the scenes that changed (`work-memory`), `micerv flow next`,
+8. In an article, look the fact up in its source before touching the sentence, and change the claim to
+   what the source says; a new checker reads the changed part (`fact-check`).
+9. `micerv check prose`, a new archivist for the scenes that changed (`work-memory`), `micerv flow next`,
    and a new reader.
 
 ## Review gate

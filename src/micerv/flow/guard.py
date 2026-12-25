@@ -3,6 +3,7 @@
 1. Evidence (.micerv/) is written by the micerv command, never by hand.
 2. No prose before its design: text/ is locked until the outline passes, and every scene but the
    first until the trial scene passes. After it, a new scene waits for the memory of the others.
+   In an article, text/ is locked until the dossier and the plan pass.
 """
 
 from __future__ import annotations
@@ -57,6 +58,8 @@ def _evidence_reason() -> str:
 def _prose_reason(root: Path, path: Path) -> str | None:
     try:
         work = stages.load(root)
+        if work.is_article:
+            return _section_reason(work, path)
         past_trial = stages.is_past(work, "trial")
         past_outline = past_trial or stages.is_past(work, "outline")
         memory_reason = _memory_reason(work, path) if past_trial else None
@@ -70,6 +73,15 @@ def _prose_reason(root: Path, path: Path) -> str | None:
         return None
     missing = "the trial scene passes" if past_outline else "the outline passes"
     return f"{path.as_posix()} is locked until {missing}. Run `micerv flow next` and do that step."
+
+
+def _section_reason(work: stages.Work, path: Path) -> str | None:
+    if not stages.is_past(work, "plan"):
+        return (f"{path.as_posix()} is locked until the dossier and the plan pass. Run `micerv "
+                "flow next` and do that step.")
+    if path.stem not in work.planned() and path.stem not in work.scenes:
+        return f"{path.as_posix()} is not a section of docs/plan.json."
+    return None
 
 
 def _memory_reason(work: stages.Work, path: Path) -> str | None:

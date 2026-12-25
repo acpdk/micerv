@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "micerv"
 version = "0.1.0"
-description = "Write literature with AI: soul first, enforced steps and a reader bot that proves its findings with quotes."
+description = "Write literature and articles with AI: soul first, enforced steps and a reader bot that proves its findings with quotes."
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"

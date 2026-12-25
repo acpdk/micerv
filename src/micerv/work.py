@@ -16,6 +16,8 @@ from micerv.envelope import BadInput
 WORK_FILE = "work.json"
 SOUL_FILE = "docs/soul.json"
 OUTLINE_FILE = "docs/outline.json"
+DOSSIER_FILE = "docs/dossier.json"
+PLAN_FILE = "docs/plan.json"
 TEXT_DIR = "text"
 STATE_DIR = ".micerv"
 SCENE_ID = re.compile(r"[0-9]{2,3}-[a-z0-9]+(?:-[a-z0-9]+)*")

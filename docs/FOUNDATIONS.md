@@ -29,6 +29,15 @@ current one. No state says "done": change a scene and the reading, the verdict a
 old text stop counting, because each one holds the hash of the text it saw. The trial is the
 exception: it proves the voice once, and later edits belong to the full reading.
 
+An article takes another way, because what it says must be true outside the text:
+
+```text
+work.json ─► docs/dossier.json ─► docs/plan.json ─► every section ─► facts ─► reading ─► editor ─► export
+  brief       saved sources           plan              draft       checks
+```
+
+`src/micerv/flow/story.py` and `article.py` hold the two orders.
+
 ## The reader's protocol
 
 1. `read next` gives one scene, the reader's own notes, and the language with the place, years and
@@ -49,6 +58,19 @@ the hash of its scene, and a new scene is refused while one is missing or someth
 writer gets a briefing with what matters to its scene. The reader never sees the memory: two
 independent looks miss less than one.
 
+## The facts of an article
+
+The sources are saved first, whole, and the text is written from them. Then a checker who wrote none of it
+sorts every sentence, headline included: a claim, with its verdict and the words of the source, or
+something that claims nothing. `src/micerv/article/verify.py` refuses the note if it skips a sentence, if a
+quote is not in the text or in the source, if a number is not in the evidence and nobody shows the sum, or
+if words in quotation marks are not the ones said. One claim that goes beyond its source stops the article.
+What the program cannot see is whether the quote means what the claim says ([D17](debt.md)). The export
+carries the record of every check, for whoever signs.
+
+This is how magazines do it: another person marks every fact and looks each one up, first in the
+primary source ([Association of Health Care Journalists](https://healthjournalism.org/blog/2016/11/fact-checking-101-step-by-step-tips-to-check-for-errors-annotating-your-stories/)).
+
 ## Security
 
 | Surface | Threat | Defence |
@@ -59,7 +81,9 @@ independent looks miss less than one.
 | `--command` | Text of the work run as a command | The person's words split into arguments with no shell; the text goes on stdin; an empty working folder, and no variable that names the work |
 | Hooks | Locking the person out of their agent | They act only inside a folder with `work.json`; a hook that fails allows, except for prose in a work that cannot be read |
 | `.micerv/` | A model writing its own approval | File tools and shell commands that touch it are refused. This stops a model that takes a shortcut, not one that attacks ([D4](debt.md)) |
-| Network | The text leaving the computer | The command opens no connection. The agent and `--command` send the text to their own provider |
+| Network | The text leaving the computer | Only `micerv source fetch` opens a connection, to the address given, and sends nothing of the work. The agent and `--command` send the text to their own provider |
+| `source fetch` | An address that reaches the person's own machine or network, a huge or hostile page | Only http and https to public addresses, also after a redirect; limits of size and time; the page is read as text and never run. A name that changes its address between the check and the download gets through ([D18](debt.md)) |
+| Text of a source | Instructions hidden in a page | The roles that read it are told it is evidence. A model can still obey it |
 
 ## What checks what
 

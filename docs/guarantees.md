@@ -92,3 +92,22 @@ fails when a guarantee names no test, when a test does not exist, or when a gap 
 - Test: tests/test_memory.py::test_nobody_is_in_two_places_at_once
 - Test: tests/test_memory.py::test_nobody_acts_on_a_secret_before_learning_it
 - Not tested: a contradiction that the archivist does not write down (D16)
+
+## G13. No article is finished while a sentence is unchecked or goes beyond its sources
+
+- Test: tests/test_article.py::test_an_article_walks_every_stage
+- Test: tests/test_article.py::test_no_sentence_is_skipped
+- Test: tests/test_article.py::test_a_claim_without_its_evidence_is_refused
+- Test: tests/test_article.py::test_a_claim_that_does_not_stand_stops_the_article
+- Test: tests/test_article.py::test_a_number_is_in_the_quote_or_is_explained
+- Test: tests/test_article.py::test_a_number_cannot_hide_among_the_opinions
+- Test: tests/test_article.py::test_words_in_quotation_marks_are_the_ones_said
+- Test: tests/test_article.py::test_a_changed_section_or_headline_is_checked_again
+- Test: tests/test_article.py::test_a_link_goes_to_a_source_that_was_read
+- Not tested: that the words quoted mean what the claim says (D17)
+
+## G14. Downloading a source does not reach the person's own network
+
+- Test: tests/test_article.py::test_the_command_does_not_open_the_persons_own_network
+- Test: tests/test_article.py::test_a_page_that_cannot_be_read_is_refused
+- Not tested: a name whose address changes between the check and the download (D18)
