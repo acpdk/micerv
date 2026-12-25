@@ -18,7 +18,8 @@ the duel, the guardian and the export.
 
 ## 0.3: longer and other forms
 
-- Articles: the reader bot checks claims against their sources in place of tension.
+- Articles, which are in the code since December 2026: a person who reads one and looks up its claims, and
+  a harder set of planted mistakes ([D17](debt.md)).
 - Novels: chapters, a search over the notes, and continuity across books (D11).
 - Scripts, in the Fountain format.
 - Other agents (D7).

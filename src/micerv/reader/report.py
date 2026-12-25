@@ -7,7 +7,7 @@ from pathlib import Path
 from micerv.envelope import BadInput
 from micerv.quotes import normalise
 from micerv.reader import ledger, session
-from micerv.work import TEXT_DIR, records, text_hash
+from micerv.work import TEXT_DIR, records
 
 FLAT_SCENES = 3  # scenes in a row
 FLAT_SPREAD = 10  # a smaller gap between two tension scores is noise (arXiv 2611.00469)
@@ -87,7 +87,7 @@ def problems(reading: dict) -> list[str]:
 
 
 def summary(root: Path, reading: dict) -> dict:
-    current = text_hash(session.current_scenes(root, reading)) == reading["text_hash"]
+    current = session.is_current(root, reading)
     return {"reading": reading["id"], "reader": reading["reader"], "trial": reading["trial"],
             "current_text": current,
             "tension": {n["scene"]: n["tension"] for n in reading["notes"]},

@@ -9,7 +9,7 @@ from conftest import SCENES, memory_note, valid_outline, valid_soul, write_json,
 from micerv.cli import main
 from micerv.design import check_outline
 from micerv.envelope import BadInput
-from micerv.flow import hooks, stages
+from micerv.flow import hooks, stages, story
 from micerv.memory import moments, store
 from micerv.memory.consistency import problems
 
@@ -354,7 +354,7 @@ def test_the_outline_says_who_is_there_and_who_knows():
 def test_who_knows_a_secret_is_named_as_in_the_soul(work):
     secret = {**SECRET["secrets"][0], "known_by": ["Marta Ruiz"]}
     write_json(work / "docs/outline.json", {**valid_outline(), "secrets": [secret]})
-    assert "'Marta Ruiz' is not the name" in stages.check_outline(stages.load(work))[0]
+    assert "'Marta Ruiz' is not the name" in story.check_outline(stages.load(work))[0]
 
 
 def allowed(root, scene):

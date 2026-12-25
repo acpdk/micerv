@@ -126,7 +126,7 @@ def test_a_new_title_needs_a_new_export(work, monkeypatch, capsys):
 def test_a_scene_far_from_its_length_fails(work):
     write_scenes(work, {"01-the-key": full_text(OPENING) * 2})
     _, problems = stages.evaluate(stages.load(work))
-    assert "the outline says 500" in problems[0]
+    assert "the plan says 500" in problems[0]
 
 
 def test_a_phrase_the_work_calls_foreign_holds_the_stage(work):
@@ -141,7 +141,7 @@ def test_a_huge_scene_does_not_stall_the_hook(work):
     write_json(work / "docs/soul.json", soul)
     write_scenes(work, {"01-the-key": "a " * 2_000_000})
     started = time.monotonic()
-    assert "the outline says 500" in stop(work)
+    assert "the plan says 500" in stop(work)
     assert time.monotonic() - started < 20
 
 

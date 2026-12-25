@@ -71,7 +71,8 @@ def warnings(scenes: dict[str, str], tag: str, soul: dict) -> list[str]:
     known = language.pack(tag)
     text = comparable("\n\n".join(scenes.values()))
     found = [] if known else [
-        f"MiCerv has no list of phrases for '{tag}': only the ones of docs/soul.json are checked"]
+        f"MiCerv has no list of phrases for '{tag}': only the ones "
+        "that the work itself calls foreign are checked"]
     if known:
         calques = [c for c in known.calques if language.place(tag) not in c.native_in]
         found += _hits(scenes, calques) + _other_places(text, tag, known)

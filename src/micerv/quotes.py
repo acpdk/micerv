@@ -25,12 +25,13 @@ def find(quote: object, text: str) -> tuple[int, int] | None:
     return find_normalised(quote, normalise(text))
 
 
-def find_normalised(quote: object, normalised: str) -> tuple[int, int] | None:
+def find_normalised(quote: object, normalised: str,
+                    shortest: int = MIN_QUOTE_CHARS) -> tuple[int, int] | None:
     """`find` for many quotes of one text, which is normalised only once."""
     if not isinstance(quote, str):
         return None
     wanted = normalise(quote)
-    if quote_length(wanted) < MIN_QUOTE_CHARS:
+    if quote_length(wanted) < shortest:
         return None
     start = normalised.find(wanted)
     return None if start < 0 else (start, start + len(wanted))

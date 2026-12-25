@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from micerv.flow.stages import STAGES
+from micerv.flow.stages import ARTICLE_STAGES, STORY_STAGES
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_CODE_LINES = 500
@@ -47,9 +47,10 @@ def size_problems(root: Path) -> list[str]:
 
 def skill_problems(root: Path) -> list[str]:
     folders = {p.parent.name: p.read_text("utf-8") for p in root.glob("skills/*/SKILL.md")}
-    agent_name = r"`(micerv-(?:writer|reader|guardian|archivist)\w*)`"
+    agent_name = r"`(micerv-(?:writer|reader|guardian|archivist|researcher|checker|editor)\w*)`"
     agents = {p.stem for p in root.glob("agents/*.md")}
-    problems = [f"stage '{s.id}' names the missing skill '{s.skill}'" for s in STAGES
+    problems = [f"stage '{s.id}' names the missing skill '{s.skill}'" for s in
+                (*STORY_STAGES, *ARTICLE_STAGES)
                 if s.skill not in folders]
     for name, text in folders.items():
         header = re.match(r"---\nname: (\S+)\ndescription: >\n((?:  .*\n)+)---\n", text)

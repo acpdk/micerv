@@ -14,7 +14,7 @@ from micerv.quotes import normalise
 from micerv.work import STATE_DIR, read_object, text_hash, write_object
 
 if TYPE_CHECKING:
-    from micerv.flow.stages import Work
+    from micerv.flow.files import Work
 
 MEMORY = f"{STATE_DIR}/memory"
 TASK = """\

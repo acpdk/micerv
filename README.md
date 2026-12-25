@@ -3,8 +3,8 @@
 [![ci-fast](https://github.com/acpdk/micerv/actions/workflows/ci-fast.yml/badge.svg)](https://github.com/acpdk/micerv/actions/workflows/ci-fast.yml)
 [![ci-full](https://github.com/acpdk/micerv/actions/workflows/ci-full.yml/badge.svg)](https://github.com/acpdk/micerv/actions/workflows/ci-full.yml)
 
-Write literature with AI, from something true of yours to a finished text, with a reader bot that
-checks it the way a playthrough bot checks a game.
+Write literature and articles with AI, from something true of yours to a finished text, with a reader bot
+that checks it the way a playthrough bot checks a game.
 
 > **Almost all of MiCerv was written by large language models.** It is young: read
 > [the state](#state) before relying on it.
@@ -23,8 +23,11 @@ what it said on page two, and at judging its own work. MiCerv takes the approach
 - **A memory of the work.** After each scene an archivist writes down what became true, and a program
   compares it: facts, ages, days of the week, who is where and who knows each secret. The next scene waits
   until nothing contradicts.
-- **Whoever writes does not judge.** The writer, the archivist, the reader and the guardian are different
-  agents.
+- **An article says what its sources say.** The sources are saved before the plan, and a checker who wrote
+  nothing of it sorts every sentence against them, headline included. A program refuses skipped
+  sentences, quotes that nobody said, figures that do not match and links nobody read.
+- **Whoever writes does not judge.** The researcher, the writer, the archivist, the checker, the reader, the
+  guardian and the editor are different agents.
 - **Evidence, not opinions.** Every finding carries exact quotes, and a program refuses the ones
   that are not in the text.
 
@@ -61,9 +64,12 @@ refuse steps.
 
 | Command | What it does |
 |---|---|
-| `micerv init` | Writes a blank `work.json` |
+| `micerv init [--kind blog-post\|press-article]` | Writes a blank `work.json` |
 | `micerv flow next` | Says which stage is next and what it lacks |
-| `micerv check brief\|soul\|outline\|memory\|prose` | Checks one part |
+| `micerv check brief\|soul\|outline\|memory\|prose` | Checks one part of a story |
+| `micerv check brief\|dossier\|plan\|facts\|prose` | Checks one part of an article |
+| `micerv source fetch URL`, `add FILE` | Saves a source; `list`, `find WORDS` and `read ID` look in them |
+| `micerv verify next\|note` | The checker, part by part |
 | `micerv memory next\|note` | The archivist, scene by scene |
 | `micerv memory brief SCENE`, `about NAME` | What the text has said, for whoever writes on |
 | `micerv read start\|next\|note\|report` | The reader bot, step by step |
@@ -71,17 +77,18 @@ refuse steps.
 | `micerv duel start OLD NEW` | Two versions, judged blind in both orders |
 | `micerv judge` | Saves the guardian's verdict |
 | `micerv calibrate ID KEY` | Scores a reading against planted errors |
-| `micerv export` | Markdown and EPUB |
+| `micerv export` | Markdown and EPUB; for an article, Markdown, HTML and the record of what was checked |
 
 Every command answers with one JSON object and exits with 0 (passes), 1 (problems) or 2 (bad input);
 a command that does not exist gets the usual help text.
 
 ## State
 
-Version 0.1. It finishes **short stories** (1,000 to 15,000 words) in **any
+Version 0.1. It finishes **short stories** (1,000 to 15,000 words), **blog posts** (400 to
+4,000) and **press articles** (250 to 3,000) in **any
 language and variety** (`es-MX`, `pt-BR`, `ar-EG`, `quz`...). Spanish, English, Portuguese, French, Italian
 and German also have lists that the program checks. No native speaker has reviewed them yet.
-Articles, novels and scripts are in the [roadmap](docs/roadmap.md), not in the code. One
+Novels, scripts and papers are in the [roadmap](docs/roadmap.md), not in the code. One
 story of about 12,800 words has been made with it, and no person has read it yet. A text whose checks all pass holds
 together; that it is good is for its readers to say. Every known gap is in
 [Known debt](docs/debt.md).
@@ -90,8 +97,8 @@ together; that it is good is for its readers to say. Every known gap is in
 
 | Path | What |
 |---|---|
-| `skills/`, `agents/`, `hooks/` | What the agent reads, the four roles, and the enforced steps |
-| `src/micerv/` | The command: `reader/`, `memory/`, `flow/` and the checks |
+| `skills/`, `agents/`, `hooks/` | What the agent reads, the roles, and the enforced steps |
+| `src/micerv/` | The command: `reader/`, `memory/`, `article/`, `flow/` and the checks |
 | `evals/calibration/` | Stories with planted errors |
 | `docs/` | [Foundations](docs/FOUNDATIONS.md), [guarantees](docs/guarantees.md), debt, roadmap, dependencies |
 

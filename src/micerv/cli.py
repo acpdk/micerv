@@ -8,6 +8,9 @@ from collections.abc import Callable
 from pathlib import Path
 
 from micerv import design, export, guardian, prose
+from micerv.article import commands as article_commands
+from micerv.article import publish, verify
+from micerv.console import state_root, stdin_object, work_root
 from micerv.envelope import (
     EXIT_BAD_INPUT,
     EXIT_OK,
@@ -17,18 +20,13 @@ from micerv.envelope import (
     Envelope,
     checked,
 )
-from micerv.flow import hooks, stages
+from micerv.flow import article, checks, hooks, stages, story
 from micerv.memory import store
 from micerv.reader import calibrate, command, duel, report, session
 from micerv.work import (
-    MAX_FILE_BYTES,
     TEXT_DIR,
     WORK_FILE,
-    decode,
-    find_root,
-    parse_object,
     read_object,
-    read_scenes,
     write_object,
 )
 
@@ -40,69 +38,72 @@ BLANK_WORK = {
              "emotion": "<what the reader feels at the end>",
              "odd_rule": "<the one thing that works differently here>"},
 }
+BLANK_ARTICLE = {
+    **{k: v for k, v in BLANK_WORK.items() if k != "soul"}, "target_words": 900,
+    "article": {"question": "<what the reader wants to know>", "why": "<why this reader, why now>",
+                "first_hand": ["<what the person saw, did or knows, in their words>"]},
+}
 COMMAND_HELP = ("reads the prompt on stdin and prints the answer; it runs in an empty folder, so "
                 "give absolute paths")
-
-
-def work_root() -> Path:
-    root = find_root(Path.cwd())
-    if root is None:
-        raise BadInput(f"No {WORK_FILE} here or above. Start with `micerv init`.")
-    return root
-
-
-def state_root() -> Path:
-    """Readings and duels also work on texts that are not a MiCerv work."""
-    return find_root(Path.cwd()) or Path.cwd()
-
-
-def stdin_object() -> dict:
-    return parse_object(decode(sys.stdin.buffer.read(MAX_FILE_BYTES + 1), "stdin"), "stdin")
 
 
 def run_init(args: argparse.Namespace) -> Envelope:
     path = Path.cwd() / WORK_FILE
     if path.exists():
         raise BadInput(f"{WORK_FILE} already exists.")
-    write_object(path, BLANK_WORK)
+    write_object(path, BLANK_WORK if args.kind == design.STORY else
+                 {**BLANK_ARTICLE, "kind": args.kind})
     return Envelope(True, f"Wrote {WORK_FILE}. Fill it with the person's answers.",
                     next="micerv flow next")
 
 
+CHECKS_OF_A_STORY = {"brief": checks.check_brief, "soul": story.check_soul,
+                     "outline": story.check_outline, "memory": store.problems}
+CHECKS_OF_AN_ARTICLE = {"brief": checks.check_brief, "dossier": article.check_dossier,
+                        "plan": article.check_plan, "facts": article.check_facts}
+
+
 def run_check(args: argparse.Namespace) -> Envelope:
     work = stages.load(work_root())
-    if args.what == "prose":
-        if not work.scenes:
-            raise BadInput(f"There are no scenes in {TEXT_DIR}/.")
-        if problems := stages.check_brief(work):
-            raise BadInput("The brief comes first: it says the language.", problems)
-        return checked("Prose", prose.phrase_problems(work.scenes, work.brief["language"],
-                                                      work.soul),
-                       warnings=prose.warnings(work.scenes, work.brief["language"], work.soul))
-    if args.what == "memory" and not work.scenes:
+    if args.what in ("prose", "memory", "facts") and not work.scenes:
         raise BadInput(f"There are no scenes in {TEXT_DIR}/.")
-    check = {"brief": stages.check_brief, "soul": stages.check_soul,
-             "memory": store.problems, "outline": stages.check_outline}[args.what]
-    return checked(args.what.capitalize(), check(work))
+    if args.what == "prose":
+        return _check_prose(work)
+    available = CHECKS_OF_AN_ARTICLE if work.is_article else CHECKS_OF_A_STORY
+    if args.what not in available:
+        raise BadInput(f"This kind of work has: {', '.join(available)}, prose.")
+    problems = available[args.what](work)
+    warnings = verify.warnings(article.verified(work), work.dossier) \
+        if args.what == "facts" and not checks.check_brief(work) else []
+    return checked(args.what.capitalize(), problems, warnings=warnings)
 
 
-def _work_language(root: Path) -> tuple[str | None, str | None]:
-    """The tag, and the place and people that soul.json says."""
+def _check_prose(work: stages.Work) -> Envelope:
+    if problems := checks.check_brief(work):
+        raise BadInput("The brief comes first: it says the language.", problems)
+    return checked("Prose", prose.phrase_problems(work.scenes, work.brief["language"], work.style),
+                   warnings=prose.warnings(work.scenes, work.brief["language"], work.style))
+
+
+def _about_the_text(root: Path) -> dict:
+    """The tag, the place and people of its language, and for an article who it is for."""
     if not (root / WORK_FILE).is_file():
-        return None, None
+        return {}
     work = stages.load(root)
-    if stages.check_brief(work):
-        return None, None
-    variety = design.mapping(work.soul.get("language")).get("variety")
-    return work.brief["language"], variety if design.is_filled(variety) else None
+    if checks.check_brief(work):
+        return {}
+    variety = design.mapping(work.style.get("language")).get("variety")
+    return {"language": work.brief["language"],
+            "variety": variety if design.is_filled(variety) else None,
+            "article": {"for": work.brief["audience"], "headline": design.headline(work.brief)}
+            if work.is_article else None}
 
 
 def run_read_start(args: argparse.Namespace) -> Envelope:
     root = state_root()
-    language, variety = (args.language, None) if args.language or args.text \
-        else _work_language(root)
+    about = {"language": args.language} if args.language or args.text else _about_the_text(root)
     data = session.start(root, Path(args.text) if args.text else root / TEXT_DIR, args.reader,
-                         args.trial, language, variety)
+                         args.trial, **about)
     return Envelope(True, f"Reading {data['id']} is open: {len(data['scenes'])} scene(s).", data,
                     next=f"micerv read next {data['id']}")
 
@@ -169,7 +170,9 @@ def run_duel_result(args: argparse.Namespace) -> Envelope:
 def _designed_work() -> stages.Work:
     """The memory is read against the outline, so the outline must be right first."""
     work = stages.load(work_root())
-    for check in (stages.check_soul, stages.check_outline):
+    if work.is_article:
+        raise BadInput("The memory is for stories; an article has `micerv verify`.")
+    for check in (story.check_soul, story.check_outline):
         if problems := check(work):
             raise BadInput("The design comes first.", problems)
     return work
@@ -203,7 +206,7 @@ def run_memory_brief(args: argparse.Namespace) -> Envelope:
 
 def run_judge(args: argparse.Namespace) -> Envelope:
     root = work_root()
-    verdict_id = guardian.record(root, read_scenes(root / TEXT_DIR), stdin_object())
+    verdict_id = guardian.record(root, stages.load(root).judged, stdin_object())
     return Envelope(True, f"Verdict {verdict_id} saved.", {"id": verdict_id},
                     next="micerv flow next")
 
@@ -224,10 +227,16 @@ def run_export(args: argparse.Namespace) -> Envelope:
     if not args.draft and not finished:
         stage, problems = stages.evaluate(work)
         return checked(f"Export refused, stage {stage.id} fails (--draft exports anyway)", problems)
-    if stages.check_brief(work) or not work.scenes:
+    if checks.check_brief(work) or not work.scenes:
         raise BadInput("Export needs a valid work.json and at least one scene.")
-    return Envelope(True, "Exported.", {"files": export.build(root, work.brief, work.scenes)},
-                    ["This is a draft: not every check passes."] if not finished else [])
+    warnings = ["This is a draft: not every check passes."] if not finished else []
+    if work.is_article:
+        notes = article.verified(work)
+        files = publish.build(work, notes)
+        warnings += verify.warnings(notes, work.dossier)
+    else:
+        files = export.build(root, work.brief, work.scenes)
+    return Envelope(True, "Exported.", {"files": files}, warnings)
 
 
 def run_flow_next(args: argparse.Namespace) -> Envelope:
@@ -240,8 +249,9 @@ def run_flow_next(args: argparse.Namespace) -> Envelope:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="micerv", description="Write literature with AI: "
-                                     "enforced steps and a reader bot that quotes its findings.")
+    parser = argparse.ArgumentParser(prog="micerv", description="Write stories and articles with "
+                                     "AI: enforced steps and a reader bot that quotes its "
+                                     "findings.")
     commands = parser.add_subparsers(required=True)
 
     def add(group, name: str, run: Callable[[argparse.Namespace], Envelope], text: str,
@@ -252,13 +262,14 @@ def build_parser() -> argparse.ArgumentParser:
         sub.set_defaults(run=run)
         return sub
 
-    add(commands, "init", run_init, "write a blank work.json here")
+    add(commands, "init", run_init, "write a blank work.json here").add_argument(
+        "--kind", choices=tuple(design.KIND_WORDS), default=design.STORY)
     add(commands, "check", run_check, "check one part of the work").add_argument(
-        "what", choices=("brief", "soul", "outline", "memory", "prose"))
+        "what", choices=(*dict.fromkeys((*CHECKS_OF_A_STORY, *CHECKS_OF_AN_ARTICLE)), "prose"))
     add(commands, "judge", run_judge, "save the guardian's verdict (JSON on stdin)")
     add(commands, "calibrate", run_calibrate,
         "score a reading against errors planted on purpose", "id", "key")
-    add(commands, "export", run_export, "build the text as Markdown and EPUB").add_argument(
+    add(commands, "export", run_export, "build the finished files in build/").add_argument(
         "--draft", action="store_true", help="export although a check fails")
 
     memory = commands.add_parser("memory", help="what the text has made true").add_subparsers(
@@ -268,6 +279,8 @@ def build_parser() -> argparse.ArgumentParser:
     add(memory, "note", run_memory_note, "save the archivist's note (JSON on stdin)")
     add(memory, "about", run_memory_about, "all the text says of a person or thing", "subject")
     add(memory, "brief", run_memory_brief, "what the writer of a scene must respect", "scene")
+
+    article_commands.add_to(commands, add)
 
     read = commands.add_parser("read", help="the reader bot").add_subparsers(required=True)
     start = add(read, "start", run_read_start, "open a reading of the text as it is now")
