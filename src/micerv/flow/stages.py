@@ -9,6 +9,7 @@ from pathlib import Path
 from micerv import design, export, guardian, prose
 from micerv.envelope import WRONG_SHAPE, BadInput
 from micerv.language import count_words
+from micerv.memory import store
 from micerv.reader import report
 from micerv.work import (
     OUTLINE_FILE,
@@ -67,7 +68,9 @@ def check_soul(work: Work) -> list[str]:
 def check_outline(work: Work) -> list[str]:
     if not work.outline:
         return [f"{OUTLINE_FILE} does not exist"]
-    return check_brief(work) or design.check_outline(work.outline, work.brief["target_words"])
+    return check_brief(work) or \
+        design.check_outline(work.outline, work.brief["target_words"]) or \
+        design.check_secret_holders(work.outline, work.soul)
 
 
 def scene_problems(work: Work, scene_ids: list[str]) -> list[str]:
@@ -98,7 +101,7 @@ def check_trial(work: Work) -> list[str]:
 def check_draft(work: Work) -> list[str]:
     planned = list(work.planned())
     extra = [f"{TEXT_DIR}/{i}.md is not in the outline" for i in work.scenes if i not in planned]
-    return scene_problems(work, planned) + extra
+    return store.problems(work) + scene_problems(work, planned) + extra
 
 
 def check_reading(work: Work) -> list[str]:
@@ -132,7 +135,10 @@ STAGES = (
           "Write the first scene, then have a fresh reader read it: `micerv read start --trial` "
           "(skill reader-bot).", check_trial),
     Stage("draft", "Every scene", "scene-writing",
-          "Write the next missing scene, in order, one worker at a time.", check_draft),
+          "First clear what is listed about the memory (skill work-memory): a fresh "
+          "micerv-archivist reads each scene that lacks it, and a contradiction is fixed in the "
+          "text (skill revision). Then write the next missing scene, in order, one worker at a "
+          "time.", check_draft),
     Stage("reading", "The reader bot reads the whole text", "reader-bot",
           "If findings of a reading are listed, fix the text first (skill revision). Then have a "
           "new reader read it whole: `micerv read start`.", check_reading),

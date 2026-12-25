@@ -20,7 +20,11 @@ what it said on page two, and at judging its own work. MiCerv takes the approach
   translation would use, which are then vetoed. The reader bot reports what nobody there would say.
 - **Enforced order.** Prose is refused until its design passes, and every scene but the first until
   that first scene makes a stranger want the next. The files decide the stage, not the model.
-- **Whoever writes does not judge.** The writer, the reader and the guardian are different agents.
+- **A memory of the work.** After each scene an archivist writes down what became true, and a program
+  compares it: facts, ages, days of the week, who is where and who knows each secret. The next scene waits
+  until nothing contradicts.
+- **Whoever writes does not judge.** The writer, the archivist, the reader and the guardian are different
+  agents.
 - **Evidence, not opinions.** Every finding carries exact quotes, and a program refuses the ones
   that are not in the text.
 
@@ -59,7 +63,9 @@ refuse steps.
 |---|---|
 | `micerv init` | Writes a blank `work.json` |
 | `micerv flow next` | Says which stage is next and what it lacks |
-| `micerv check brief\|soul\|outline\|prose` | Checks one part |
+| `micerv check brief\|soul\|outline\|memory\|prose` | Checks one part |
+| `micerv memory next\|note` | The archivist, scene by scene |
+| `micerv memory brief SCENE`, `about NAME` | What the text has said, for whoever writes on |
 | `micerv read start\|next\|note\|report` | The reader bot, step by step |
 | `micerv read run ID --command "..."` | The same with any command that runs a model |
 | `micerv duel start OLD NEW` | Two versions, judged blind in both orders |
@@ -75,8 +81,8 @@ a command that does not exist gets the usual help text.
 Version 0.1. It finishes **short stories** (1,000 to 15,000 words) in **any
 language and variety** (`es-MX`, `pt-BR`, `ar-EG`, `quz`...). Spanish, English, Portuguese, French, Italian
 and German also have lists that the program checks. No native speaker has reviewed them yet.
-Articles, novels and scripts are in the [roadmap](docs/roadmap.md), not in the code. No story has
-yet been made with it from start to finish and read by people. A text whose checks all pass holds
+Articles, novels and scripts are in the [roadmap](docs/roadmap.md), not in the code. One
+story of about 12,800 words has been made with it, and no person has read it yet. A text whose checks all pass holds
 together; that it is good is for its readers to say. Every known gap is in
 [Known debt](docs/debt.md).
 
@@ -84,8 +90,8 @@ together; that it is good is for its readers to say. Every known gap is in
 
 | Path | What |
 |---|---|
-| `skills/`, `agents/`, `hooks/` | What the agent reads, the three roles, and the enforced steps |
-| `src/micerv/` | The command: `reader/`, `flow/` and the checks |
+| `skills/`, `agents/`, `hooks/` | What the agent reads, the four roles, and the enforced steps |
+| `src/micerv/` | The command: `reader/`, `memory/`, `flow/` and the checks |
 | `evals/calibration/` | Stories with planted errors |
 | `docs/` | [Foundations](docs/FOUNDATIONS.md), [guarantees](docs/guarantees.md), debt, roadmap, dependencies |
 

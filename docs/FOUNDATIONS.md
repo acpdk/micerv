@@ -21,7 +21,7 @@ They are goals. What holds today is in the [guarantees](guarantees.md), and what
 
 ```text
 work.json ─► docs/soul.json ─► docs/outline.json ─► first scene ─► every scene ─► reading ─► guardian ─► export
-  brief          soul              outline             trial          draft
+  brief          soul              outline             trial      draft + memory
 ```
 
 `src/micerv/flow/stages.py` evaluates the files in this order and the first stage that fails is the
@@ -37,6 +37,17 @@ exception: it proves the voice once, and later edits belong to the full reading.
 3. Two values for the same subject and attribute are a conflict that the reader must judge at the
    end, noticed or not.
 4. The report turns the notes into problems. On one text, clean readings must outnumber the others.
+
+## The memory
+
+The reader finds a contradiction when the text is finished; the memory finds it before the next scene is
+written on top of it. After each scene an archivist, who wrote none of it, notes what it makes true:
+facts, days and hours, who is where, who learns or acts on each secret, and where each planned question
+opens and closes. `src/micerv/memory/consistency.py` compares the notes with no model: values, birthdays,
+the calendar, places, deaths and secrets, in the time of the story and not of the telling. Each note holds
+the hash of its scene, and a new scene is refused while one is missing or something contradicts. The
+writer gets a briefing with what matters to its scene. The reader never sees the memory: two
+independent looks miss less than one.
 
 ## Security
 

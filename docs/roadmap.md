@@ -9,7 +9,8 @@ the duel, the guardian and the export.
 
 ## 0.2: a short story that people prefer
 
-- A whole story made by a one-shot run (D1).
+- The memory of the work, which must catch more planted contradictions than the first 6 of 10 (D16).
+- A whole story made by a one-shot run with the hooks active (D1).
 - **The test that matters:** people read it blind beside another one that the same model wrote from
   the same seed with a plain prompt, and prefer it. If they do not, the method changes before any
   new form is added.

@@ -82,9 +82,18 @@ def valid_soul() -> dict:
 def valid_outline() -> dict:
     return {"scenes": [
         {"id": "01-the-key", "goal": "hide the key", "turn": "it is seen", "words": 500,
+         "who": ["Marta", "la llave"],
          "opens": [{"id": "door", "question": "What does it open?"}], "closes": []},
         {"id": "02-the-wardrobe", "goal": "open it", "turn": "another key", "words": 500,
+         "who": ["Marta"],
          "opens": [], "closes": ["door"]}], "left_open": {}}
+
+
+def memory_note(scene: str, **changes) -> dict:
+    """What an archivist says of a scene that has nothing to remember."""
+    return {"scene": scene, "summary": "Pasa algo.", "where": "casa", "present": [], "when": None,
+            "facts": [], "new_subjects": [], "learns": [], "acts_on": [], "opens": [],
+            "closes": [], "missing": [], **changes}
 
 
 @pytest.fixture

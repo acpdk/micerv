@@ -13,6 +13,7 @@ fails when a guarantee names no test, when a test does not exist, or when a gap 
 - Test: tests/test_duel_calibrate_command.py::test_a_vote_quotes_the_version_it_chose
 - Test: tests/test_flow.py::test_a_verdict_without_its_evidence_is_refused
 - Test: tests/test_reading.py::test_what_nobody_there_would_say_is_a_problem_with_its_quote
+- Test: tests/test_memory.py::test_a_note_without_its_evidence_is_refused
 
 ## G2. The command shows the reader neither the plan nor what comes next
 
@@ -81,3 +82,13 @@ fails when a guarantee names no test, when a test does not exist, or when a gap 
 - Test: tests/test_quotes_and_prose.py::test_words_are_counted_in_every_script
 - Test: tests/test_quotes_and_prose.py::test_what_the_work_calls_foreign_is_vetoed_in_any_script
 - Not tested: that a native speaker finds the result their own (D13)
+
+## G12. No new scene is written on top of a contradiction that the memory holds
+
+- Test: tests/test_memory.py::test_a_new_scene_waits_for_the_memory
+- Test: tests/test_memory.py::test_a_note_belongs_to_the_exact_text
+- Test: tests/test_memory.py::test_the_same_thing_with_another_value_is_a_contradiction
+- Test: tests/test_memory.py::test_ages_leave_a_possible_birthday
+- Test: tests/test_memory.py::test_nobody_is_in_two_places_at_once
+- Test: tests/test_memory.py::test_nobody_acts_on_a_secret_before_learning_it
+- Not tested: a contradiction that the archivist does not write down (D16)

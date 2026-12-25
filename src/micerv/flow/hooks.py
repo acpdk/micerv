@@ -19,6 +19,7 @@ HOLD_STATE = f"{STATE_DIR}/hook.json"
 MAX_HOLDS = 3  # on the same problems, so a model that cannot pass reports it to the person
 MAX_SHOWN = 10
 MAX_PROBLEM_CHARS = 400
+MAX_REASON_CHARS = 700
 EVENTS = ("SessionStart", "UserPromptSubmit", "PreToolUse", "Stop")
 
 
@@ -61,7 +62,7 @@ def _on_tool(cwd: Path, tool_input: object) -> str:
         return ""
     return json.dumps({"hookSpecificOutput": {
         "hookEventName": "PreToolUse", "permissionDecision": "deny",
-        "permissionDecisionReason": reason}})
+        "permissionDecisionReason": " ".join(reason.split())[:MAX_REASON_CHARS]}})
 
 
 def _on_stop(root: Path) -> str:
