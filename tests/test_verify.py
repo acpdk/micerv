@@ -40,14 +40,24 @@ def test_a_text_is_cut_into_sentences(text, cut):
     assert [s.text for s in sentences.split(text)] == cut
 
 
-def test_cutting_a_hostile_text_takes_no_time():
-    started = time.monotonic()
-    for text in ("." * 200_000, "[" * 200_000, "[a](" * 50_000, "1." * 100_000, "«" * 100_000,
-                 "\"a" * 100_000):
-        sentences.split(sentences.plain(text))
-        sentences.numbers(text)
-        sentences.speeches(text)
-    assert time.monotonic() - started < 5
+def _seconds_to_cut(text):
+    started = time.process_time()
+    sentences.split(sentences.plain(text))
+    sentences.numbers(text)
+    sentences.speeches(text)
+    return time.process_time() - started
+
+
+@pytest.mark.parametrize("unit", [".", "[", "[a](", "1.", "«", "\"a", "[a](("])
+def test_the_time_to_cut_a_hostile_text_grows_no_faster_than_the_text(unit):
+    # Four times the text: about 4 times the time, or 16 if it goes back over what it read.
+    # A limit in seconds would measure the machine.
+    short, long = (_seconds_to_cut((unit * size)[:size] + "a") for size in (10_000, 40_000))
+    assert long < max(0.5, 8 * short)
+
+
+def test_a_link_starts_at_its_last_bracket():
+    assert sentences.plain("[sic [la orden](https://a.example/b)") == "[sic la orden"
 
 
 @pytest.mark.parametrize("text, values", [
