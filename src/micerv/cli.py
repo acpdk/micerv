@@ -244,8 +244,9 @@ def run_flow_next(args: argparse.Namespace) -> Envelope:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="micerv", description="Write stories and articles with AI: "
-                                     "enforced steps and a reader bot that quotes its findings.")
+    parser = argparse.ArgumentParser(prog="micerv", description="Write stories and articles with "
+                                     "AI: enforced steps and a reader bot that quotes its "
+                                     "findings.")
     commands = parser.add_subparsers(required=True)
 
     def add(group, name: str, run: Callable[[argparse.Namespace], Envelope], text: str,
