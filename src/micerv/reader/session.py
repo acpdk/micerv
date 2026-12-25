@@ -62,10 +62,10 @@ ARTICLE_TASK = (
     "so'. closes: questions of your notes it answers, as {id, quote}. "
     "contradictions: places where the section cannot be true together with something you read "
     "before, as {what, scene, quote, scene_before, quote_before}. "
-    "foreign: passages that a native writer of `language`, from that place, would not write, or "
-    "that sound like nobody in particular wrote them: an expression copied from another language, "
-    "a phrase that fits any article, a claim of importance without its reason; as {quote, why, "
-    "native}, where native is how it would be said there. "
+    "foreign: passages that an editor from the place of `language` would send back: an expression "
+    "copied from another language, a phrase that nobody there would write or that fits any "
+    "article, a sentence that has to be read twice; as {quote, why, native}, where native is how "
+    "it would be said there. That you would have put it another way is not enough. "
     "tension: 0 to 100, how much you want to go on. keep_reading: true or false, honestly. "
     "weakest: {quote, why}, the weakest passage. "
     "Copy every quote word for word from the text, 12 characters or more (6 in Chinese, "
@@ -84,7 +84,9 @@ FINAL_TASK = (
     "Copy every quote word for word. Use [] for none."
 )
 ARTICLE_ENDING = (
-    " This is an article: 'forgotten' is a question it had to answer for its reader. earned is "
+    " This is an article: 'forgotten' is a question that its headline or its text promised to "
+    "answer, or something without which its reader cannot follow it. One that only goes further is "
+    "'deliberate', and so is one that the article says nobody can answer yet. earned is "
     "true when the article gave what its headline and first lines promised, no less and no more."
 )
 

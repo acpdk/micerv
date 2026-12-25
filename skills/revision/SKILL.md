@@ -30,7 +30,8 @@ A revision that nobody compares can make a text worse with every pass. The outco
 5. "Not said like this there": say the whole sentence again as someone of that place would, not
    only the word (`native-language`). If you doubt the finding, look it up. If it is wrong, leave
    the text and say so in your last line: two more readers decide.
-6. Change the least that removes the cause. Do not touch the passages that the guardian called
+6. Change the least that removes the cause. Read the earlier reports and verdicts too: what you put back
+   or cut now must not undo what one of them asked for. Do not touch the passages that the guardian called
    strongest or that the person likes.
 7. When you rewrote a scene for its quality, ask for a duel between the versions (`reader-bot`).
    Without a clear winner, restore the old one and fix only the finding.

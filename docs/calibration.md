@@ -87,6 +87,19 @@ Plain mistakes do not get through, and the figures that were swapped, which the 
 too. Subtle ones do: one checker sees part of what goes slightly beyond its source, headline and headings
 above all. That is why the skill asks for a second one.
 
+## The reading and the editor of articles do not settle by themselves, 25 December 2026
+
+The same two articles went through several rounds of corrections, each with a new reader and a new editor.
+No round ended without a new small finding: a reader sent back a phrase that others had passed, and
+an editor asked to put back what another had asked to cut. A small correction also brought a new fault
+twice: a sentence that claimed more than its source, and a section over its length.
+
+After seeing those rounds the instructions were changed: the reader sends back only what an editor of that
+place would, and the editor's `fix` is only for what stops publication. The results after the change are
+therefore not a measure of it. In the end both editors accepted, the checkers found no claim
+beyond its source, and the last readers still left findings: three phrases and one question in the blog post, one
+phrase in the press article. Both were exported as drafts with those findings open.
+
 ## What this does not say
 
 - Four stories by one author, in two languages; every reading is by models of one family.

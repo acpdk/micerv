@@ -31,8 +31,12 @@ outcome is a verdict saved with `micerv judge`, tied to the exact text.
    - Is there a sentence that only sounds good? A paragraph the reader could skip?
    - Does it sound written there, by someone, or like a translated press release?
    - Is it clear what is known, what is somebody's opinion and what nobody knows?
-3. `accept` needs three different passages worth the visit. `fix` needs findings a writer can act on.
-4. Send it: `micerv judge < verdict.json`, outside the work.
+3. `fix` is for what you would not publish: unfair, misleading, hard to follow, or useless to its reader.
+   What would only make it better goes in your last line, not in the verdict. If there is an earlier
+   verdict, read it after your own: say whether its findings are solved, and do not ask for back
+   what it asked to cut without a reason that weighs more.
+4. `accept` needs three different passages worth the visit. `fix` needs findings a writer can act on.
+5. Send it: `micerv judge < verdict.json`, outside the work.
 
 ```json
 {"verdict": "fix", "by": "<who>",
@@ -48,6 +52,8 @@ outcome is a verdict saved with `micerv judge`, tied to the exact text.
 
 ## Gotchas
 
+- **Every new editor finds four more things** → the text goes round in circles and grows → only what
+  stops publication is a `fix`.
 - **Correct and forgettable** → that is a `fix`.
 - **You want to add a fact** → you know it from memory → ask for it to be researched.
 - **A `fix` stands until the text changes**: asking for another verdict does not remove it.
